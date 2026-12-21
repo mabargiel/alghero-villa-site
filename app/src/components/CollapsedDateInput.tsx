@@ -54,9 +54,9 @@ export default function CollapsedDateInput({
         {filled ? (
           <span className="text-[var(--foreground)]">
             {formatDate(range!.from!)} – {formatDate(range!.to!)}
-            <span className="text-[var(--muted)]"> · {nights} </span>
             <span className="text-[var(--muted)]">
-              {t("nights", { count: nights })}
+              {" "}
+              · {t("nightsCount", { count: nights })}
             </span>
           </span>
         ) : (

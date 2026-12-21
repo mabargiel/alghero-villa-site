@@ -1,5 +1,6 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { type NextRequest, NextResponse } from "next/server";
+import { AVAILABILITY_TAG } from "@/lib/availability";
 
 export async function POST(request: NextRequest) {
   const secret = request.headers.get("x-sanity-secret");
@@ -9,6 +10,8 @@ export async function POST(request: NextRequest) {
   }
 
   revalidatePath("/", "layout");
+  revalidateTag("pricing", "max");
+  revalidateTag(AVAILABILITY_TAG, "max");
 
   return NextResponse.json({ revalidated: true });
 }

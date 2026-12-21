@@ -1,5 +1,4 @@
 import AreaHighlights from "@/components/AreaHighlights";
-import BookingBar from "@/components/BookingBar";
 import HeroMedia from "@/components/HeroMedia";
 import LucideIcon from "@/components/LucideIcon";
 import Reveal from "@/components/Reveal";
@@ -11,7 +10,6 @@ import {
   getHero,
   getHomeSections,
   getMiniGallery,
-  getPricingConfig,
 } from "@/lib/sanity/queries";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -47,14 +45,12 @@ function SectionImage({
 }
 
 export default async function HomePage() {
-  const [hero, sections, miniGallery, areaHighlights, pricingConfig] =
-    await Promise.all([
-      getHero(),
-      getHomeSections(),
-      getMiniGallery(),
-      getAreaHighlights(),
-      getPricingConfig(),
-    ]);
+  const [hero, sections, miniGallery, areaHighlights] = await Promise.all([
+    getHero(),
+    getHomeSections(),
+    getMiniGallery(),
+    getAreaHighlights(),
+  ]);
   const t = await getTranslations("home");
   const sectionMap = new Map<HomeSection["sectionKey"], HomeSection["image"]>(
     (sections ?? []).map((section) => [section.sectionKey, section.image]),
@@ -166,11 +162,6 @@ export default async function HomePage() {
             </h1>
           </div>
         </div>
-        {pricingConfig && (
-          <div className="absolute right-0 bottom-[18vh] left-0 z-10 px-6">
-            <BookingBar config={pricingConfig} />
-          </div>
-        )}
         <a
           className="hero-scroll-indicator absolute top-[85vh] right-0 left-0 flex justify-center text-xs tracking-[0.3em] text-white uppercase"
           href="#highlights"

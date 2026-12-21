@@ -5,17 +5,29 @@ import { ArrowLeft, Check, X } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import type { DateRange } from "react-day-picker";
 
+import {
+  findStayProblem,
+  toIsoDate,
+  type BusyRange,
+} from "@/lib/availability/ranges";
+import {
+  findContactProblems,
+  findPartyProblem,
+  partySize,
+  type ContactProblem,
+  type Party,
+} from "@/lib/inquiry";
+import { priceStay } from "@/lib/pricing";
 import type { PricingConfig } from "@/lib/sanity/queries";
-import { calculatePriceBreakdown, type PriceBreakdown } from "@/lib/pricing";
-import { EMAIL_RE } from "@/lib/validation";
+import { submitInquiry } from "@/lib/submitInquiry";
 import { useConsent } from "./ConsentProvider";
-import { readFbCookies } from "@/lib/meta/fb-cookies";
-import AvailabilityCalendar, {
-  checkMinNightsWarning,
-} from "./AvailabilityCalendar";
+import AvailabilityCalendar, { isBelowMinNights } from "./AvailabilityCalendar";
 import CollapsedDateInput from "./CollapsedDateInput";
-import GuestCountInput, { isGuestCountValid } from "./GuestCountInput";
-import InquiryForm, { type InquiryFormValues } from "./InquiryForm";
+import InquiryForm, {
+  emptyInquiryForm,
+  type InquiryFormValues,
+} from "./InquiryForm";
+import PartyInput from "./PartyInput";
 import PriceSummary from "./PriceSummary";
 import StageProgress from "./StageProgress";
 
@@ -23,26 +35,23 @@ type Stage = "choose" | "choose-calendar" | "review" | "inquiry" | "sent";
 
 type PricingModalProps = Readonly<{
   config: PricingConfig;
+  busy: BusyRange[];
   range: DateRange | undefined;
   onRangeChange: (range: DateRange | undefined) => void;
   onClose: () => void;
+  onDatesTaken: () => void;
 }>;
 
 const TOTAL_STAGES = 3;
-
-const initialForm: InquiryFormValues = {
-  firstName: "",
-  email: "",
-  phone: "",
-  message: "",
-  website: "",
-};
+const initialParty: Party = { adults: 2, children: 0, childrenAges: [] };
 
 export default function PricingModal({
   config,
+  busy,
   range,
   onRangeChange,
   onClose,
+  onDatesTaken,
 }: PricingModalProps) {
   const t = useTranslations("pricing");
   const locale = useLocale();
@@ -50,40 +59,47 @@ export default function PricingModal({
   const { consent } = useConsent();
 
   const [stage, setStage] = useState<Stage>("choose");
-  const [guests, setGuests] = useState<number | "">("");
+  const [party, setParty] = useState<Party>(initialParty);
   const [triedAdvance, setTriedAdvance] = useState(false);
-  const [form, setForm] = useState<InquiryFormValues>(initialForm);
-  const [submitState, setSubmitState] = useState<"idle" | "sending" | "error">(
-    "idle",
-  );
+  const [form, setForm] = useState<InquiryFormValues>(emptyInquiryForm);
+  const [submitState, setSubmitState] = useState<
+    "idle" | "sending" | "error" | "datesTaken"
+  >("idle");
   const [closePrompt, setClosePrompt] = useState(false);
   const [triedSubmit, setTriedSubmit] = useState(false);
 
-  const breakdown: PriceBreakdown | null = useMemo(() => {
-    if (!range?.from || !range?.to) return null;
-    return calculatePriceBreakdown(config, range.from, range.to);
-  }, [config, range]);
+  const { settings } = config;
+  const arrival = range?.from ? toIsoDate(range.from) : null;
+  const departure = range?.to ? toIsoDate(range.to) : null;
 
-  const minNightsWarning = useMemo(() => checkMinNightsWarning(range), [range]);
+  const stay = useMemo(() => {
+    if (!arrival || !departure) return null;
+    return priceStay(arrival, departure, config.periods, settings.cleaningFee);
+  }, [arrival, departure, config.periods, settings.cleaningFee]);
 
+  const minNightsWarning = isBelowMinNights(range, settings.minNights);
   const dateRangeValid =
-    Boolean(range?.from && range?.to) &&
-    !minNightsWarning &&
-    Boolean(breakdown);
-  const guestsValid = isGuestCountValid(guests);
-  const stage1Valid = dateRangeValid && guestsValid;
+    Boolean(arrival && departure && stay) &&
+    findStayProblem(
+      arrival ?? "",
+      departure ?? "",
+      config,
+      busy,
+      toIsoDate(new Date()),
+    ) === null;
+  const partyValid = findPartyProblem(party, settings) === null;
+  const stage1Valid = dateRangeValid && partyValid;
 
   const isStage3Dirty =
     form.firstName !== "" ||
     form.email !== "" ||
     form.phone !== "" ||
+    form.purpose !== "" ||
     form.message !== "";
 
-  const formInvalid: Partial<Record<keyof InquiryFormValues, boolean>> = {};
-  if (triedSubmit) {
-    if (!form.firstName.trim()) formInvalid.firstName = true;
-    if (!EMAIL_RE.test(form.email.trim())) formInvalid.email = true;
-  }
+  const contactProblems: ContactProblem[] = triedSubmit
+    ? findContactProblems(form)
+    : [];
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -111,64 +127,37 @@ export default function PricingModal({
     setStage("review");
   }
 
-  function handleFormChange(field: keyof InquiryFormValues) {
-    return (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setForm((prev) => ({ ...prev, [field]: e.target.value }));
-    };
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setTriedSubmit(true);
-    if (!form.firstName.trim() || !EMAIL_RE.test(form.email.trim())) {
-      return;
-    }
-    if (!range?.from || !range?.to) return;
+    if (findContactProblems(form).length > 0) return;
+    if (!arrival || !departure) return;
 
     setSubmitState("sending");
-
-    const eventId = crypto.randomUUID();
-    const consentGranted = consent === "granted";
-    const { fbp, fbc } = consentGranted ? readFbCookies() : {};
-    const payload = {
-      firstName: form.firstName.trim(),
-      email: form.email.trim(),
-      phone: form.phone.trim(),
-      message: form.message.trim(),
-      website: form.website,
-      guests: typeof guests === "number" ? guests : 0,
-      arriveDate: range.from.toISOString(),
-      leaveDate: range.to.toISOString(),
+    const result = await submitInquiry({
+      arrival,
+      departure,
+      party,
+      form,
       locale,
-      eventId,
-      consent: consentGranted,
-      fbp,
-      fbc,
-    };
-
-    // Fire the browser-side Lead event BEFORE awaiting the fetch so it
-    // still fires if the user navigates away during the request.
-    if (consentGranted) {
-      window.fbq?.(
-        "track",
-        "Lead",
-        { value: 0, currency: "EUR" },
-        { eventID: eventId },
-      );
-    }
-
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw new Error("send_failed");
+      pixelConsent: consent === "granted",
+    });
+    if (result.status === "sent") {
       setSubmitState("idle");
       setStage("sent");
-    } catch {
+    } else if (result.status === "datesTaken") {
+      setSubmitState("datesTaken");
+      onDatesTaken();
+    } else {
       setSubmitState("error");
     }
+  }
+
+  function handleChooseNewDates() {
+    onRangeChange(undefined);
+    setSubmitState("idle");
+    setTriedAdvance(false);
+    setStage("choose");
   }
 
   function handleDiscardAndClose() {
@@ -262,16 +251,21 @@ export default function PricingModal({
                     />
                     {triedAdvance && minNightsWarning && (
                       <p className="mt-2 text-sm text-rose-700" role="alert">
-                        {t("minNightsWarning")}
+                        {t("minNightsWarning", { count: settings.minNights })}
+                      </p>
+                    )}
+                    {triedAdvance && !minNightsWarning && !dateRangeValid && (
+                      <p className="mt-2 text-sm text-rose-700" role="alert">
+                        {t("datesRequired")}
                       </p>
                     )}
                   </div>
 
-                  <GuestCountInput
-                    value={guests}
-                    onChange={setGuests}
-                    invalid={triedAdvance && !guestsValid}
-                    errorId="guests-error"
+                  <PartyInput
+                    value={party}
+                    onChange={setParty}
+                    settings={settings}
+                    showErrors={triedAdvance}
                   />
                 </div>
 
@@ -288,19 +282,23 @@ export default function PricingModal({
             {stage === "choose-calendar" && (
               <AvailabilityCalendar
                 config={config}
+                busy={busy}
                 range={range}
                 onRangeChange={onRangeChange}
                 onConfirm={() => setStage("choose")}
               />
             )}
 
-            {stage === "review" && breakdown && (
+            {stage === "review" && stay && arrival && departure && (
               <div className="flex h-full flex-col">
                 <StageProgress current={2} total={TOTAL_STAGES} />
                 <div className="flex-1 overflow-y-auto">
                   <PriceSummary
-                    breakdown={breakdown}
-                    guests={typeof guests === "number" ? guests : 1}
+                    stay={stay}
+                    arrival={arrival}
+                    departure={departure}
+                    guests={partySize(party)}
+                    settings={settings}
                   />
                 </div>
                 <button
@@ -331,10 +329,25 @@ export default function PricingModal({
                 <div className="flex-1 overflow-y-auto">
                   <InquiryForm
                     values={form}
-                    onChange={handleFormChange}
-                    invalid={formInvalid}
+                    onChange={setForm}
+                    problems={contactProblems}
                     disabled={submitState === "sending"}
                   />
+                  {submitState === "datesTaken" && (
+                    <div
+                      className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-[var(--foreground)]"
+                      role="alert"
+                    >
+                      <p>{t("datesTaken")}</p>
+                      <button
+                        type="button"
+                        onClick={handleChooseNewDates}
+                        className="mt-2 font-semibold text-[var(--brand)] underline underline-offset-2"
+                      >
+                        {t("chooseNewDates")}
+                      </button>
+                    </div>
+                  )}
                   {submitState === "error" && (
                     <p
                       className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
@@ -351,6 +364,9 @@ export default function PricingModal({
                 >
                   {submitState === "sending" ? t("sending") : t("sendInquiry")}
                 </button>
+                <p className="mt-2 text-center text-xs text-[var(--muted)]">
+                  {t("requestNote")}
+                </p>
               </form>
             )}
 

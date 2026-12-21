@@ -1,189 +1,139 @@
-import type {
-  PricingConfig,
-  PricingRange,
-  PricingPromotion,
-} from "./sanity/queries";
+// Shared price resolver. An identical copy lives in alghero-house/app/src/lib/pricing.ts;
+// `npm run check:pricing` in the CMS repo fails when the two drift apart.
+// Dates are ISO "YYYY-MM-DD" strings in the villa's time zone, so no Date/time-zone math leaks in.
 
-export type PriceSegment = {
-  startDate: Date;
-  endDate: Date;
-  nights: number;
-  total: number;
-  promotion?: {
-    label: string;
-    type: "percentage" | "fixed";
-    value: number;
-    originalTotal: number;
-  };
-};
-
-export type PriceBreakdown = {
-  segments: PriceSegment[];
-  totalNights: number;
-  totalPrice: number;
-};
-
-function daysBetween(start: Date, end: Date): number {
-  const ms = end.getTime() - start.getTime();
-  return Math.round(ms / (1000 * 60 * 60 * 24));
+export type PricePeriod = {
+  _key: string
+  label: string
+  startDate: string
+  endDate: string
+  pricePerNight: number
+  priority: number
+  isPromotion?: boolean
 }
 
-function addDays(date: Date, days: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
+export type NightPrice = {
+  date: string
+  price: number
+  period: PricePeriod
+  originalPrice?: number
+  overridden: PricePeriod[]
 }
 
-function parseDate(dateStr: string): Date {
-  const [year, month, day] = dateStr.split("-").map(Number);
-  return new Date(year, month - 1, day);
+export type StaySegment = {
+  startDate: string
+  endDate: string
+  nights: number
+  label: string
+  pricePerNight: number
+  total: number
+  isPromotion: boolean
+  originalTotal?: number
 }
 
-function findRangeForDate(
-  date: Date,
-  ranges: PricingRange[],
-): PricingRange | undefined {
-  return ranges.find((range) => {
-    const start = parseDate(range.startDate);
-    const end = parseDate(range.endDate);
-    return date >= start && date <= end;
-  });
+export type StayPrice = {
+  nights: number
+  nightsTotal: number
+  cleaningFee: number
+  total: number
+  segments: StaySegment[]
+  hasPromotion: boolean
 }
 
-function findPromotionForDate(
-  date: Date,
-  promotions: PricingPromotion[] | undefined,
-): PricingPromotion | undefined {
-  if (!promotions) return undefined;
-  return promotions.find((promo) => {
-    const start = parseDate(promo.startDate);
-    const end = parseDate(promo.endDate);
-    return date >= start && date <= end;
-  });
+export function addDaysIso(iso: string, days: number): string {
+  const [year, month, day] = iso.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day + days))
+  return date.toISOString().slice(0, 10)
 }
 
-function calculateDayPrice(
-  basePricePerDay: number,
-  promotion: PricingPromotion | undefined,
-): { price: number; promotion: PricingPromotion | undefined } {
-  if (!promotion) return { price: basePricePerDay, promotion: undefined };
-
-  if (promotion.type === "fixed") {
-    return { price: promotion.value, promotion };
+export function nightsBetween(arrival: string, departure: string): number {
+  const toUtc = (iso: string) => {
+    const [year, month, day] = iso.split('-').map(Number)
+    return Date.UTC(year, month - 1, day)
   }
-
-  const discounted = basePricePerDay * (1 - promotion.value / 100);
-  return { price: Math.round(discounted * 100) / 100, promotion };
+  return Math.round((toUtc(departure) - toUtc(arrival)) / 86_400_000)
 }
 
-function getSegmentKey(
-  range: PricingRange,
-  promotion: PricingPromotion | undefined,
-): string {
-  return promotion ? `${range._key}:${promotion._key}` : range._key;
+function covers(period: PricePeriod, date: string): boolean {
+  return period.startDate <= date && date <= period.endDate
 }
 
-export function calculatePriceBreakdown(
-  config: PricingConfig,
-  startDate: Date,
-  endDate: Date,
-): PriceBreakdown | null {
-  const nights = daysBetween(startDate, endDate);
-  if (nights < 1) return null;
+export function resolveNight(date: string, periods: readonly PricePeriod[]): NightPrice | null {
+  const covering = periods
+    .filter((period) => covers(period, date))
+    .sort((a, b) => b.priority - a.priority)
+  const [winner, ...rest] = covering
+  if (!winner) return null
+  const next = rest[0]
+  return {
+    date,
+    price: winner.pricePerNight,
+    period: winner,
+    originalPrice: winner.isPromotion && next ? next.pricePerNight : undefined,
+    overridden: rest,
+  }
+}
 
-  const segments: PriceSegment[] = [];
-  let currentSegmentKey: string | null = null;
-  let currentSegment: {
-    startDate: Date;
-    nights: number;
-    total: number;
-    baseTotal: number;
-    range: PricingRange;
-    promotion: PricingPromotion | undefined;
-  } | null = null;
+export function priceStay(
+  arrival: string,
+  departure: string,
+  periods: readonly PricePeriod[],
+  cleaningFee: number,
+): StayPrice | null {
+  const nights = nightsBetween(arrival, departure)
+  if (nights < 1) return null
 
+  const segments: StaySegment[] = []
   for (let i = 0; i < nights; i++) {
-    const day = addDays(startDate, i);
-    const range = findRangeForDate(day, config.baseRanges);
+    const date = addDaysIso(arrival, i)
+    const night = resolveNight(date, periods)
+    if (!night) return null
 
-    if (!range) continue;
-
-    const promotion = findPromotionForDate(day, range.promotions);
-    const { price } = calculateDayPrice(range.pricePerDay, promotion);
-    const segmentKey = getSegmentKey(range, promotion);
-
-    if (segmentKey === currentSegmentKey && currentSegment) {
-      currentSegment.nights += 1;
-      currentSegment.total += price;
-      currentSegment.baseTotal += range.pricePerDay;
+    const last = segments.at(-1)
+    const sameSegment =
+      last &&
+      last.label === night.period.label &&
+      last.pricePerNight === night.price &&
+      last.isPromotion === Boolean(night.originalPrice)
+    if (sameSegment) {
+      last.nights += 1
+      last.total += night.price
+      last.endDate = addDaysIso(date, 1)
+      if (night.originalPrice) last.originalTotal = (last.originalTotal ?? 0) + night.originalPrice
     } else {
-      if (currentSegment) {
-        segments.push(buildSegment(currentSegment));
-      }
-
-      currentSegmentKey = segmentKey;
-      currentSegment = {
-        startDate: day,
+      segments.push({
+        startDate: date,
+        endDate: addDaysIso(date, 1),
         nights: 1,
-        total: price,
-        baseTotal: range.pricePerDay,
-        range,
-        promotion,
-      };
+        label: night.period.label,
+        pricePerNight: night.price,
+        total: night.price,
+        isPromotion: Boolean(night.originalPrice),
+        originalTotal: night.originalPrice,
+      })
     }
   }
 
-  if (currentSegment) {
-    segments.push(buildSegment(currentSegment));
+  const nightsTotal = segments.reduce((sum, segment) => sum + segment.total, 0)
+  return {
+    nights,
+    nightsTotal,
+    cleaningFee,
+    total: nightsTotal + cleaningFee,
+    segments,
+    hasPromotion: segments.some((segment) => segment.isPromotion),
   }
-
-  if (segments.length === 0) return null;
-
-  const totalNights = segments.reduce((sum, s) => sum + s.nights, 0);
-  const totalPrice = segments.reduce((sum, s) => sum + s.total, 0);
-
-  return { segments, totalNights, totalPrice };
 }
 
-function buildSegment(current: {
-  startDate: Date;
-  nights: number;
-  total: number;
-  baseTotal: number;
-  range: PricingRange;
-  promotion: PricingPromotion | undefined;
-}): PriceSegment {
-  const endDate = addDays(current.startDate, current.nights);
-  const total = Math.round(current.total * 100) / 100;
-
-  const segment: PriceSegment = {
-    startDate: current.startDate,
-    endDate,
-    nights: current.nights,
-    total,
-  };
-
-  if (current.promotion) {
-    segment.promotion = {
-      label: current.promotion.label,
-      type: current.promotion.type,
-      value: current.promotion.value,
-      originalTotal: Math.round(current.baseTotal * 100) / 100,
-    };
-  }
-
-  return segment;
-}
-
-export function isDateInPricingRange(
-  date: Date,
-  config: PricingConfig,
-): boolean {
-  return findRangeForDate(date, config.baseRanges) !== undefined;
-}
-
-export function isDateInPromotion(date: Date, config: PricingConfig): boolean {
-  const range = findRangeForDate(date, config.baseRanges);
-  if (!range) return false;
-  return findPromotionForDate(date, range.promotions) !== undefined;
+export function findSamePriorityOverlaps(
+  periods: readonly PricePeriod[],
+): Array<[PricePeriod, PricePeriod]> {
+  const clashes: Array<[PricePeriod, PricePeriod]> = []
+  periods.forEach((a, i) => {
+    periods.slice(i + 1).forEach((b) => {
+      const overlaps = a.startDate <= b.endDate && b.startDate <= a.endDate
+      if (a.priority === b.priority && overlaps) clashes.push([a, b])
+    })
+  })
+  return clashes
 }

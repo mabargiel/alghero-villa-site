@@ -3,22 +3,68 @@
 import type { DateRange } from "react-day-picker";
 import { useTranslations } from "next-intl";
 
+import {
+  fromIsoDate,
+  isNightAvailable,
+  toIsoDate,
+  type BusyRange,
+} from "@/lib/availability/ranges";
+import { addDaysIso, nightsBetween, resolveNight } from "@/lib/pricing";
 import type { PricingConfig } from "@/lib/sanity/queries";
-import { isDateInPricingRange } from "@/lib/pricing";
 import DateRangePicker from "./DateRangePicker";
 
-const MIN_NIGHTS = 5;
+export function stayNights(range: DateRange | undefined): number {
+  if (!range?.from || !range?.to) return 0;
+  return nightsBetween(toIsoDate(range.from), toIsoDate(range.to));
+}
 
-export function checkMinNightsWarning(range: DateRange | undefined): boolean {
-  if (!range?.from || !range?.to) return false;
-  const nights = Math.round(
-    (range.to.getTime() - range.from.getTime()) / (1000 * 60 * 60 * 24),
-  );
-  return nights < MIN_NIGHTS;
+export function isBelowMinNights(
+  range: DateRange | undefined,
+  minNights: number,
+): boolean {
+  const nights = stayNights(range);
+  return nights > 0 && nights < minNights;
+}
+
+function allNightsAvailable(
+  from: string,
+  to: string,
+  config: PricingConfig,
+  busy: BusyRange[],
+  today: string,
+): boolean {
+  for (let date = from; date < to; date = addDaysIso(date, 1)) {
+    if (!isNightAvailable(date, config, busy, today)) return false;
+  }
+  return true;
+}
+
+/**
+ * A day is selectable as an arrival when its night is free. While the guest picks
+ * the second end of a range, a day is also selectable when every night between it
+ * and the first pick is free — so a departure may fall on the first night of
+ * another stay (turnover day), or on a day that has no price itself.
+ */
+export function buildDisabledMatcher(
+  config: PricingConfig,
+  busy: BusyRange[],
+  range: DateRange | undefined,
+) {
+  const today = toIsoDate(new Date());
+  const pendingFrom = range?.from && !range.to ? toIsoDate(range.from) : null;
+
+  return (date: Date) => {
+    const day = toIsoDate(date);
+    if (day < today) return true;
+    if (isNightAvailable(day, config, busy, today)) return false;
+    if (!pendingFrom || day <= pendingFrom) return true;
+    return !allNightsAvailable(pendingFrom, day, config, busy, today);
+  };
 }
 
 type AvailabilityCalendarProps = Readonly<{
   config: PricingConfig;
+  busy: BusyRange[];
   range: DateRange | undefined;
   onRangeChange: (range: DateRange | undefined) => void;
   onConfirm?: () => void;
@@ -26,42 +72,32 @@ type AvailabilityCalendarProps = Readonly<{
 
 export default function AvailabilityCalendar({
   config,
+  busy,
   range,
   onRangeChange,
   onConfirm,
 }: AvailabilityCalendarProps) {
   const t = useTranslations("pricing");
+  const today = toIsoDate(new Date());
+  const { minNights } = config.settings;
 
   const startMonth = (() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
     if (range?.from) {
       return new Date(range.from.getFullYear(), range.from.getMonth());
     }
-
-    const futureDates = config.baseRanges
-      .map((r) => {
-        const [y, m, d] = r.startDate.split("-").map(Number);
-        return new Date(y, m - 1, d);
-      })
-      .filter((d) => d >= today)
-      .sort((a, b) => a.getTime() - b.getTime());
-
-    if (futureDates.length > 0) {
-      return new Date(futureDates[0].getFullYear(), futureDates[0].getMonth());
-    }
-    return today;
+    const firstFuture = config.periods
+      .filter((period) => period.endDate >= today)
+      .map((period) => (period.startDate < today ? today : period.startDate))
+      .sort()[0];
+    const start = firstFuture ? fromIsoDate(firstFuture) : new Date();
+    return new Date(start.getFullYear(), start.getMonth());
   })();
 
-  const disabledMatcher = (date: Date) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (date < today) return true;
-    return !isDateInPricingRange(date, config);
-  };
+  const isPromotionNight = (date: Date) =>
+    Boolean(resolveNight(toIsoDate(date), config.periods)?.originalPrice);
+  const hasPromotions = config.periods.some((period) => period.isPromotion);
 
-  const minNightsWarning = checkMinNightsWarning(range);
+  const minNightsWarning = isBelowMinNights(range, minNights);
   const rangeComplete = Boolean(range?.from && range?.to);
   const canConfirm = rangeComplete && !minNightsWarning;
 
@@ -71,7 +107,9 @@ export default function AvailabilityCalendar({
         <DateRangePicker
           range={range}
           onRangeChange={onRangeChange}
-          disabled={disabledMatcher}
+          disabled={buildDisabledMatcher(config, busy, range)}
+          modifiers={{ promotion: isPromotionNight }}
+          modifiersClassNames={{ promotion: "pricing-day-promotion" }}
           numberOfMonths={2}
           defaultMonth={startMonth}
         />
@@ -82,13 +120,22 @@ export default function AvailabilityCalendar({
           <span className="inline-block h-3.5 w-3.5 rounded-full bg-[var(--brand)]" />
           <span className="tracking-wide">{t("available")}</span>
         </span>
+        {hasPromotions && (
+          <span className="text-muted flex items-center gap-2 text-xs">
+            <span className="inline-block h-3.5 w-3.5 rounded-full bg-orange-400" />
+            <span className="tracking-wide">{t("promotion")}</span>
+          </span>
+        )}
+        <span className="text-muted text-xs tracking-wide">
+          {t("minNightsInfo", { count: minNights })}
+        </span>
       </div>
 
       {onConfirm && (
         <div className="mt-4 flex flex-col gap-2">
           {minNightsWarning && (
             <p className="text-center text-sm text-rose-700" role="alert">
-              {t("minNightsWarning")}
+              {t("minNightsWarning", { count: minNights })}
             </p>
           )}
           <button

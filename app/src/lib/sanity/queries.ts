@@ -1,3 +1,4 @@
+import type { PricePeriod } from "@/lib/pricing";
 import { sanityClient } from "./client";
 
 export type GalleryImage = {
@@ -71,28 +72,40 @@ export type AreaHighlight = {
   images?: MediaImage[];
 };
 
-export type PricingPromotion = {
+export type PricingPeriod = PricePeriod;
+
+export type DateBlock = {
   _key: string;
-  label: string;
   startDate: string;
   endDate: string;
-  type: "percentage" | "fixed";
-  value: number;
 };
 
-export type PricingRange = {
-  _key: string;
-  label: string;
-  startDate: string;
-  endDate: string;
-  pricePerDay: number;
-  promotions?: PricingPromotion[];
+export type BookingSettings = {
+  cleaningFee: number;
+  minNights: number;
+  depositAmount: number;
+  checkInFrom: string;
+  checkInUntil: string;
+  checkOutBy: string;
+  maxAdults: number;
+  maxPeople: number;
 };
 
 export type PricingConfig = {
-  _id: string;
-  baseRanges: PricingRange[];
-  perks?: string[];
+  periods: PricePeriod[];
+  blocks: DateBlock[];
+  settings: BookingSettings;
+};
+
+export const DEFAULT_BOOKING_SETTINGS: BookingSettings = {
+  cleaningFee: 450,
+  minNights: 7,
+  depositAmount: 1000,
+  checkInFrom: "16:00",
+  checkInUntil: "22:00",
+  checkOutBy: "10:00",
+  maxAdults: 10,
+  maxPeople: 12,
 };
 
 export type VillaRoomImages = {
@@ -255,34 +268,35 @@ export async function getMiniGallery() {
   );
 }
 
+// Block notes are owner-only, so they are not part of the projection.
 const pricingConfigQuery = `
-  *[_type == "pricingConfig"][0]{
-    _id,
-    baseRanges[] {
-      _key,
-      label,
-      startDate,
-      endDate,
-      pricePerDay,
-      promotions[] {
-        _key,
-        label,
-        startDate,
-        endDate,
-        type,
-        value
-      }
-    },
-perks
+  *[_id == "pricingConfig"][0]{
+    "periods": coalesce(periods[defined(startDate) && defined(endDate) && defined(pricePerNight)]{
+      _key, label, startDate, endDate, pricePerNight,
+      "priority": coalesce(priority, 1),
+      "isPromotion": coalesce(isPromotion, false)
+    }, []),
+    "blocks": coalesce(blocks[defined(startDate) && defined(endDate)]{ _key, startDate, endDate }, []),
+    settings
   }
 `;
 
-export async function getPricingConfig() {
-  return sanityClient.fetch<PricingConfig | null>(
+type PricingConfigResult = Omit<PricingConfig, "settings"> & {
+  settings?: Partial<BookingSettings> | null;
+};
+
+export async function getPricingConfig(): Promise<PricingConfig | null> {
+  const result = await sanityClient.fetch<PricingConfigResult | null>(
     pricingConfigQuery,
     {},
-    { next: { revalidate: 300 } },
+    { next: { revalidate: 300, tags: ["pricing"] } },
   );
+  if (!result) return null;
+  return {
+    periods: result.periods,
+    blocks: result.blocks,
+    settings: { ...DEFAULT_BOOKING_SETTINGS, ...(result.settings ?? {}) },
+  };
 }
 
 const mediaImageProjection = `{

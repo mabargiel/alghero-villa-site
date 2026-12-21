@@ -1,56 +1,78 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTranslations, useLocale } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import type { DateRange } from "react-day-picker";
 import { Link } from "@/i18n/navigation";
-import { usePricingModal } from "./PricingModalProvider";
+import {
+  findStayProblem,
+  toIsoDate,
+  type StayProblem,
+} from "@/lib/availability/ranges";
+import {
+  findContactProblems,
+  findPartyProblem,
+  type ContactProblem,
+  type Party,
+} from "@/lib/inquiry";
+import { submitInquiry } from "@/lib/submitInquiry";
 import { useConsent } from "./ConsentProvider";
-import { readFbCookies } from "@/lib/meta/fb-cookies";
-import { isValidEmail } from "@/lib/validation";
 import DatePickerModal from "./DatePickerModal";
+import InquiryForm, {
+  emptyInquiryForm,
+  type InquiryFormValues,
+} from "./InquiryForm";
+import PartyInput from "./PartyInput";
+import { usePricingModal } from "./PricingModalProvider";
 
 type FormState = "idle" | "sending" | "success" | "error";
 
-function PrivacyLink(chunks: React.ReactNode) {
-  return (
-    <Link
-      href="/privacy"
-      className="font-medium text-[var(--accent-sky)] underline underline-offset-2"
-      target="_blank"
-    >
-      {chunks}
-    </Link>
-  );
-}
-
-function RulesLink(chunks: React.ReactNode) {
-  return (
-    <Link
-      href="/house-rules"
-      className="font-medium text-[var(--accent-sky)] underline underline-offset-2"
-      target="_blank"
-    >
-      {chunks}
-    </Link>
-  );
-}
-
 export default function ContactForm() {
-  const { range: sharedRange, config } = usePricingModal();
+  const {
+    range: sharedRange,
+    setRange: setSharedRange,
+    config,
+    busy,
+    refreshAvailability,
+  } = usePricingModal();
   const [state, setState] = useState<FormState>("idle");
   const [message, setMessage] = useState<string | null>(null);
   const [dateRange, setDateRange] = useState<DateRange | undefined>(
     sharedRange,
   );
   const [showCalendar, setShowCalendar] = useState(false);
+  const [party, setParty] = useState<Party>({
+    adults: 2,
+    children: 0,
+    childrenAges: [],
+  });
+  const [form, setForm] = useState<InquiryFormValues>(emptyInquiryForm);
+  const [tried, setTried] = useState(false);
   const t = useTranslations("contact");
+  const tp = useTranslations("pricing");
   const locale = useLocale();
   const { consent } = useConsent();
 
   useEffect(() => {
     window.fbq?.("track", "ViewContent", { content_name: "Contact Page" });
   }, []);
+
+  const arrival = dateRange?.from ? toIsoDate(dateRange.from) : null;
+  const departure = dateRange?.to ? toIsoDate(dateRange.to) : null;
+  const stayProblem: StayProblem | "missing" | null = useMemo(() => {
+    if (!config) return null;
+    if (!arrival || !departure) return "missing";
+    return findStayProblem(
+      arrival,
+      departure,
+      config,
+      busy,
+      toIsoDate(new Date()),
+    );
+  }, [arrival, departure, config, busy]);
+  const contactProblems: ContactProblem[] = tried
+    ? findContactProblems(form)
+    : [];
 
   function formatDate(date: Date): string {
     return date.toLocaleDateString(locale, {
@@ -60,72 +82,55 @@ export default function ContactForm() {
     });
   }
 
+  function openCalendar() {
+    refreshAvailability();
+    setShowCalendar(true);
+  }
+
+  function changeRange(range: DateRange | undefined) {
+    setDateRange(range);
+    setSharedRange(range);
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    setState("sending");
+    setTried(true);
     setMessage(null);
+    if (!config) return;
 
-    const formData = new FormData(form);
-    const eventId = crypto.randomUUID();
-    const consentGranted = consent === "granted";
-    const { fbp, fbc } = consentGranted ? readFbCookies() : {};
-    const payload = {
-      firstName: String(formData.get("firstName") || ""),
-      email: String(formData.get("email") || ""),
-      phone: String(formData.get("phone") || ""),
-      guests: Number(formData.get("guests") || 0),
-      message: (formData.get("message") as string) ?? "",
-      website: String(formData.get("website") || ""),
-      arriveDate: dateRange?.from?.toISOString() || "",
-      leaveDate: dateRange?.to?.toISOString() || "",
-      locale,
-      eventId,
-      consent: consentGranted,
-      fbp,
-      fbc,
-    };
-
-    if (!isValidEmail(payload.email)) {
-      setState("error");
-      setMessage(t("errorEmail"));
-      return;
-    }
-
-    if (!payload.arriveDate || !payload.leaveDate) {
-      setState("error");
+    if (stayProblem === "missing" || !arrival || !departure) {
       setMessage(t("errorDates"));
       return;
     }
-
-    // Fire the browser-side Lead event BEFORE awaiting the fetch so it
-    // still fires if the user navigates away during the request. CAPI
-    // mirrors this server-side with the same eventId for dedup.
-    if (consentGranted) {
-      window.fbq?.(
-        "track",
-        "Lead",
-        { value: 0, currency: "EUR" },
-        { eventID: eventId },
-      );
+    if (stayProblem === "minNights") {
+      setMessage(tp("minNightsWarning", { count: config.settings.minNights }));
+      return;
     }
+    if (stayProblem) {
+      setMessage(tp("datesRequired"));
+      return;
+    }
+    if (findPartyProblem(party, config.settings)) return;
+    if (findContactProblems(form).length > 0) return;
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data?.message || t("errorGeneric"));
-      }
-
+    setState("sending");
+    const result = await submitInquiry({
+      arrival,
+      departure,
+      party,
+      form,
+      locale,
+      pixelConsent: consent === "granted",
+    });
+    if (result.status === "sent") {
       setState("success");
-    } catch (error) {
+    } else if (result.status === "datesTaken") {
+      setState("idle");
+      changeRange(undefined);
+      setMessage(tp("datesTaken"));
+    } else {
       setState("error");
-      setMessage(error instanceof Error ? error.message : t("errorUnknown"));
+      setMessage(result.message || t("errorGeneric"));
     }
   }
 
@@ -170,35 +175,6 @@ export default function ContactForm() {
       onSubmit={handleSubmit}
       autoComplete="off"
     >
-      <div className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
-          {t("firstName")} *
-          <input className={inputClass} name="firstName" required />
-        </label>
-        <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
-          {t("email")} *
-          <input className={inputClass} name="email" type="email" required />
-        </label>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
-          {t("phone")}
-          <input className={inputClass} name="phone" type="tel" />
-        </label>
-        <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
-          {t("guests")} *
-          <input
-            className={inputClass}
-            name="guests"
-            type="number"
-            min={1}
-            max={12}
-            required
-          />
-        </label>
-      </div>
-
       <div className="grid gap-2">
         <span className="text-sm font-medium text-[var(--muted)]">
           {t("arriveDate")} / {t("leaveDate")} *
@@ -208,7 +184,7 @@ export default function ContactForm() {
           className={`${inputClass} cursor-pointer text-left ${
             dateRange?.from ? "text-[var(--foreground)]" : "text-[var(--muted)]"
           }`}
-          onClick={() => setShowCalendar(true)}
+          onClick={openCalendar}
         >
           {dateRange?.from && dateRange?.to
             ? `${formatDate(dateRange.from)} → ${formatDate(dateRange.to)}`
@@ -217,45 +193,29 @@ export default function ContactForm() {
         {showCalendar && config && (
           <DatePickerModal
             config={config}
+            busy={busy}
             range={dateRange}
-            onRangeChange={setDateRange}
+            onRangeChange={changeRange}
             onClose={() => setShowCalendar(false)}
           />
         )}
       </div>
 
-      <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
-        {t("message")}
-        <textarea
-          className={`${inputClass} min-h-[120px] resize-y`}
-          name="message"
+      {config && (
+        <PartyInput
+          value={party}
+          onChange={setParty}
+          settings={config.settings}
+          showErrors={tried}
         />
-      </label>
+      )}
 
-      <label className="flex items-start gap-3 text-sm text-[var(--muted)]">
-        <input
-          type="checkbox"
-          name="consent"
-          required
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--brand)]"
-        />
-        <span>
-          {t.rich("consent", {
-            privacy: PrivacyLink,
-            rules: RulesLink,
-          })}
-        </span>
-      </label>
-
-      <label className="sr-only" aria-hidden="true">
-        Website
-        <input
-          tabIndex={-1}
-          autoComplete="new-password"
-          className="sr-only"
-          name="website"
-        />
-      </label>
+      <InquiryForm
+        values={form}
+        onChange={setForm}
+        problems={contactProblems}
+        disabled={state === "sending"}
+      />
 
       {message && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
@@ -270,6 +230,9 @@ export default function ContactForm() {
       >
         {state === "sending" ? t("sending") : t("send")}
       </button>
+      <p className="-mt-3 text-center text-xs text-[var(--muted)]">
+        {tp("requestNote")}
+      </p>
     </form>
   );
 }
