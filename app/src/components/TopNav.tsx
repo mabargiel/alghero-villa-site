@@ -3,6 +3,7 @@
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
+import CheckAvailabilityButton from "@/components/CheckAvailabilityButton";
 import SocialIcon from "@/components/SocialIcon";
 import { routing } from "@/i18n/routing";
 
@@ -29,7 +30,6 @@ export default function TopNav() {
   const t = useTranslations("nav");
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const isHome = pathname === "/";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -114,29 +114,25 @@ export default function TopNav() {
           </div>
         </div>
       </div>
-      <div
-        className={`mx-auto flex max-w-6xl items-center px-6 pt-1 pb-6 md:pb-8 ${isHome ? "justify-end" : "justify-between"}`}
-      >
-        {!isHome && (
-          <Link href="/" aria-label={t("logoAria")}>
-            <span
-              className="block h-20 w-64 [filter:var(--nav-logo-shadow)]"
-              style={{
-                maskImage: "url(/logo.svg)",
-                WebkitMaskImage: "url(/logo.svg)",
-                maskSize: "contain",
-                WebkitMaskSize: "contain",
-                maskRepeat: "no-repeat",
-                WebkitMaskRepeat: "no-repeat",
-                maskPosition: "left center",
-                WebkitMaskPosition: "left center",
-                backgroundColor: "var(--nav-logo-bg)",
-              }}
-            />
-          </Link>
-        )}
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 pt-1 pb-6 md:pb-8">
+        <Link href="/" aria-label={t("logoAria")}>
+          <span
+            className="block h-20 w-64 [filter:var(--nav-logo-shadow)]"
+            style={{
+              maskImage: "url(/logo.svg)",
+              WebkitMaskImage: "url(/logo.svg)",
+              maskSize: "contain",
+              WebkitMaskSize: "contain",
+              maskRepeat: "no-repeat",
+              WebkitMaskRepeat: "no-repeat",
+              maskPosition: "left center",
+              WebkitMaskPosition: "left center",
+              backgroundColor: "var(--nav-logo-bg)",
+            }}
+          />
+        </Link>
 
-        <nav className="hidden items-center gap-8 text-[18px] font-medium tracking-[0.08em] text-[var(--nav-text)] md:flex">
+        <nav className="ml-auto hidden items-center gap-8 text-[18px] font-medium tracking-[0.08em] text-[var(--nav-text)] md:flex">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
@@ -161,6 +157,8 @@ export default function TopNav() {
             );
           })}
         </nav>
+
+        <CheckAvailabilityButton className="hidden rounded-xl bg-[var(--background)] px-4 py-2.5 text-sm font-semibold whitespace-nowrap text-[var(--brand)] shadow-[0_8px_20px_-10px_rgba(0,0,0,0.4)] transition hover:bg-white md:block" />
 
         <button
           className="flex items-center gap-2 rounded-full border border-[var(--nav-border)] px-3 py-2 text-xs font-semibold tracking-[0.18em] text-[var(--nav-text)] uppercase md:hidden"

@@ -1,29 +1,29 @@
 ## 1. CMS: home page images (`alghero-villa-cms`)
 
-- [ ] 1.1 Add a `homePage` singleton per design D3. It has hero poster, phone photo and video fields, the five section images, 4 tiles, a gallery of 5 and the host photo, all with Polish titles and help text. List it in the Studio structure as "Strona główna". Verify: `npm run build` in `alghero-villa-cms` passes, and the Studio shows one "Strona główna" form with the fields in page order.
-- [ ] 1.2 Write a one-off migration script (`scripts/migrate-home-page.ts`) that copies the current assets into the new slots on a chosen dataset without deleting the old documents. Verify: run it on the dev dataset, then open "Strona główna" and see the current photos in their slots.
-- [ ] 1.3 Add GROQ `getHomePage()` and its types in `app/src/lib/sanity/queries.ts`, including image dimensions for D4. Verify: `npm run build` in `app/` passes and the query returns data on the dev dataset.
+- [x] 1.1 Add a `homePage` singleton per design D3. It has hero poster, phone photo and video fields, the five section images, 4 tiles, a gallery of 5 and the host photo, all with Polish titles and help text. List it in the Studio structure as "Strona główna". Verify: `npm run build` in `alghero-villa-cms` passes, and the Studio shows one "Strona główna" form with the fields in page order.
+- [x] 1.2 Write a one-off migration script (`scripts/migrate-home-page.ts`) that copies the current assets into the new slots on a chosen dataset without deleting the old documents. Verify: run it on the dev dataset, then open "Strona główna" and see the current photos in their slots.
+- [x] 1.3 Add GROQ `getHomePage()` and its types in `app/src/lib/sanity/queries.ts`, including image dimensions for D4. Verify: `npm run build` in `app/` passes and the query returns data on the dev dataset.
 
 ## 2. Translations
 
-- [ ] 2.1 Add all new `home.*` keys to the 6 locale files: hero, highlights, the section eyebrows, titles, bodies and links, tiles, the "New for summer 2027" line, location distances, the booking strip and the nav "Check availability". EN uses the PRD wording. The other locales are translated now, with the PL review originals per D7. Verify: every new key exists in all 6 files (a script diff of key sets prints nothing).
-- [ ] 2.2 Add `reviews.*` (eyebrow, rating line, arrow and region labels, `items[]`) and `footer.*` (column headings, CIN, map and contact-form labels, copyright with `{year}`, credit) to all 6 locales. Verify: same key-set diff.
-- [ ] 2.3 Update the `/villa` gazebo description in all 6 locales to the PRD wording. Verify: `/villa#ext-summer-kitchen` shows the new sentence in EN and PL.
-- [ ] 2.4 Remove the obsolete keys in all locales: `amenity1–6`, `amenitiesTitle/Subtitle`, `ctaTitle/Description` (home), `heroHeadline*`, `discoverSubtitle`, `area*`, `scroll*`. Verify: `npm run lint` and `npm run build` pass with no missing-message warnings.
+- [x] 2.1 Add all new `home.*` keys to the 6 locale files: hero, highlights, the section eyebrows, titles, bodies and links, tiles, the "New for summer 2027" line, location distances, the booking strip and the nav "Check availability". EN uses the PRD wording. The other locales are translated now, with the PL review originals per D7. Verify: every new key exists in all 6 files (a script diff of key sets prints nothing).
+- [x] 2.2 Add `reviews.*` (eyebrow, rating line, arrow and region labels, `items[]`) and `footer.*` (column headings, CIN, map and contact-form labels, copyright with `{year}`, credit) to all 6 locales. Verify: same key-set diff.
+- [x] 2.3 Update the `/villa` gazebo description in all 6 locales to the PRD wording. Verify: `/villa#ext-summer-kitchen` shows the new sentence in EN and PL.
+- [x] 2.4 Remove the obsolete keys in all locales: `amenity1–6`, `amenitiesTitle/Subtitle`, `ctaTitle/Description` (home), `heroHeadline*`, `discoverSubtitle`, `area*`, `scroll*`. Verify: `npm run lint` and `npm run build` pass with no missing-message warnings.
 
 ## 3. Building blocks
 
-- [ ] 3.1 Rework `HeroMedia` per D2: a client-side mounted desktop video with poster, a phone-only photo, the reduced-motion fallback and the `videoLight` switch. Drop the photo rotation. Verify: on the preview deploy the Network tab at 390 px shows no request for the mp4, and at 1440 px the poster paints before the video.
-- [ ] 3.2 Build `SplitSection` per D1 (side, tone, object position, optional CTA and children). Verify: it renders all five sections in 3.6 with correct sides and backgrounds at 390 px and 1366 px.
-- [ ] 3.3 Build `HighlightsStrip`, with 6 items in one row on desktop and 2×3 on phone, and `FeatureTiles`, with 4 tiles in a row on desktop and 2×2 on phone, linking to `/villa` anchors. Both read `SHOW_RELAXATION_AREA_NEW` from `src/config/features.ts`. Verify: flipping the constant to `false` removes both badges and the line under the tiles.
-- [ ] 3.4 Build `GalleryStrip` per D4: a 7-column grid with span derived from the aspect ratio, and a scroll-snap strip on phone. Verify: with the PRD's 2 wide + 3 tall photos the desktop row fills exactly, and at 390 px there is no page-level horizontal scroll.
-- [ ] 3.5 Build `ReviewsCarousel` per D5 (arrows on desktop, dots on phone, accessible labels) and `BookingStrip` (host photo in a circle, "Check availability" opening the modal, WhatsApp `https://wa.me/393207171841`). Verify: keyboard Tab reaches both arrows, and the arrows move the row by one card. The WhatsApp link opens the chat.
+- [x] 3.1 Rework `HeroMedia` per D2: a client-side mounted desktop video with poster, a phone-only photo, the reduced-motion fallback and the `videoLight` switch. Drop the photo rotation. Verify: on the preview deploy the Network tab at 390 px shows no request for the mp4, and at 1440 px the poster paints before the video.
+- [x] 3.2 Build `SplitSection` per D1 (side, tone, object position, optional CTA and children). Verify: it renders all five sections in 3.6 with correct sides and backgrounds at 390 px and 1366 px.
+- [x] 3.3 Build `HighlightsStrip`, with 6 items in one row on desktop and 2×3 on phone, and `FeatureTiles`, with 4 tiles in a row on desktop and 2×2 on phone, linking to `/villa` anchors. Both read `SHOW_RELAXATION_AREA_NEW` from `src/config/features.ts`. Verify: flipping the constant to `false` removes both badges and the line under the tiles.
+- [x] 3.4 Build `GalleryStrip` per D4: a 7-column grid with span derived from the aspect ratio, and a scroll-snap strip on phone. Verify: with the PRD's 2 wide + 3 tall photos the desktop row fills exactly, and at 390 px there is no page-level horizontal scroll.
+- [x] 3.5 Build `ReviewsCarousel` per D5 (arrows on desktop, dots on phone, accessible labels) and `BookingStrip` (host photo in a circle, "Check availability" opening the modal, WhatsApp `https://wa.me/393207171841`). Verify: keyboard Tab reaches both arrows, and the arrows move the row by one card. The WhatsApp link opens the chat.
 
 ## 4. Page, navigation and footer
 
-- [ ] 4.1 Rewrite `src/app/[locale]/page.tsx` to render the 11 sections in the spec order, using `getHomePage()`. Remove `BookingBar`, `AreaHighlights`, Amenities and `CtaSection` from the page and delete components that are no longer used. Verify: `npm run build` passes, `npm run lint` passes with no unused imports, and the page matches the preview at 390 px and 1366 px.
-- [ ] 4.2 Show the logo in `TopNav` on the home page and add the nav "Check availability" button. Verify: the logo is visible on `/` and `/villa`, and the button opens the modal.
-- [ ] 4.3 Replace the footer in `src/app/[locale]/layout.tsx` with the 3-column footer from the `site-footer` spec. The year comes from `new Date().getFullYear()`. Verify: every link in the spec scenario works on the preview deploy, and "Cookie preferences" reopens the consent dialog.
+- [x] 4.1 Rewrite `src/app/[locale]/page.tsx` to render the 11 sections in the spec order, using `getHomePage()`. Remove `BookingBar`, `AreaHighlights`, Amenities and `CtaSection` from the page and delete components that are no longer used. Verify: `npm run build` passes, `npm run lint` passes with no unused imports, and the page matches the preview at 390 px and 1366 px.
+- [x] 4.2 Show the logo in `TopNav` on the home page and add the nav "Check availability" button. Verify: the logo is visible on `/` and `/villa`, and the button opens the modal.
+- [x] 4.3 Replace the footer in `src/app/[locale]/layout.tsx` with the 3-column footer from the `site-footer` spec. The year comes from `new Date().getFullYear()`. Verify: every link in the spec scenario works on the preview deploy, and "Cookie preferences" reopens the consent dialog.
 - [ ] 4.4 Upload the volleyball court photo (B1) to the `/villa` sports-court slot. Verify: `/villa#ext-sports-court` shows it.
 
 ## 5. Release

@@ -425,3 +425,68 @@ export async function getLocationPage() {
     { next: { revalidate: 300 } },
   );
 }
+
+export type HomeImage = {
+  altText: string;
+  image: MediaImage["image"] & {
+    hotspot?: { x: number; y: number } | null;
+  };
+};
+
+export type HomePage = {
+  heroDesktopPoster?: HomeImage | null;
+  heroMobile?: HomeImage | null;
+  heroVideoUrl?: string | null;
+  heroVideoLightUrl?: string | null;
+  verandas?: HomeImage | null;
+  villa?: HomeImage | null;
+  garden?: HomeImage | null;
+  beaches?: HomeImage | null;
+  location?: HomeImage | null;
+  tiles?: {
+    outdoorKitchen?: HomeImage | null;
+    sportsCourt?: HomeImage | null;
+    bedrooms?: HomeImage | null;
+    relaxationArea?: HomeImage | null;
+  } | null;
+  gallery?: Array<HomeImage & { _key: string }> | null;
+  hostPhoto?: HomeImage | null;
+};
+
+const homeImage = `{
+  altText,
+  image {
+    hotspot,
+    asset->{ _id, url, metadata { dimensions } }
+  }
+}`;
+
+const homePageQuery = `
+  *[_id == "homePage"][0]{
+    heroDesktopPoster ${homeImage},
+    heroMobile ${homeImage},
+    "heroVideoUrl": heroVideo.asset->url,
+    "heroVideoLightUrl": heroVideoLight.asset->url,
+    verandas ${homeImage},
+    villa ${homeImage},
+    garden ${homeImage},
+    beaches ${homeImage},
+    location ${homeImage},
+    tiles {
+      outdoorKitchen ${homeImage},
+      sportsCourt ${homeImage},
+      bedrooms ${homeImage},
+      relaxationArea ${homeImage}
+    },
+    gallery[defined(image.asset)]{ _key, ...${homeImage} },
+    hostPhoto ${homeImage}
+  }
+`;
+
+export async function getHomePage() {
+  return sanityClient.fetch<HomePage | null>(
+    homePageQuery,
+    {},
+    { next: { revalidate: 300 } },
+  );
+}
