@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const send = vi.fn();
-const readFeed = vi.fn();
+const getAvailability = vi.fn();
 
 vi.mock("resend", () => ({
   Resend: vi.fn(() => ({ emails: { send } })),
 }));
-vi.mock("@/lib/availability", () => ({ readFeed }));
+vi.mock("@/lib/availability", () => ({
+  AVAILABILITY_TAG: "availability",
+  getAvailability,
+}));
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
 vi.mock("@/lib/meta/conversions-api", () => ({ sendLeadEvent: vi.fn() }));
 vi.mock("@/lib/sanity/queries", async () => {
   const actual = await vi.importActual<typeof import("@/lib/sanity/queries")>(
@@ -63,7 +67,7 @@ function post(body: object) {
 
 beforeEach(() => {
   send.mockReset().mockResolvedValue({ error: null });
-  readFeed.mockReset().mockResolvedValue({ busy: [], verified: true });
+  getAvailability.mockReset().mockResolvedValue({ busy: [], verified: true });
 });
 
 describe("POST /api/contact", () => {
@@ -79,19 +83,21 @@ describe("POST /api/contact", () => {
   });
 
   it("re-reads the feed without cache and rejects busy dates with 409", async () => {
-    readFeed.mockResolvedValue({
+    getAvailability.mockResolvedValue({
       busy: [{ from: "2099-07-08", to: "2099-07-15" }],
       verified: true,
     });
     const response = await post(valid);
-    expect(readFeed).toHaveBeenCalledWith({ fresh: true });
+    expect(getAvailability).toHaveBeenCalledWith(
+      expect.objectContaining({ fresh: true }),
+    );
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({ code: "dates_unavailable" });
     expect(send).not.toHaveBeenCalled();
   });
 
   it("accepts the request when the feed cannot be read", async () => {
-    readFeed.mockResolvedValue({ busy: [], verified: false });
+    getAvailability.mockResolvedValue({ busy: [], verified: false });
     const response = await post(valid);
     expect(response.status).toBe(200);
     expect(send).toHaveBeenCalledTimes(2);

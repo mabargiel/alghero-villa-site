@@ -20,3 +20,31 @@ export function formatCalendarDate(
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   });
 }
+
+/** Reads a "YYYY-MM-DD" string as that calendar day at UTC midnight. */
+function isoToUtcDate(iso: string): Date {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+/** "3 July 2027" in the given locale, for an ISO calendar date. */
+export function formatLongIsoDate(iso: string, locale: string): string {
+  return isoToUtcDate(iso).toLocaleDateString(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** "3 Jul–10 Jul 2027", used in the owner email subject. */
+export function formatShortIsoRange(arrival: string, departure: string) {
+  const format = (iso: string, withYear: boolean) =>
+    isoToUtcDate(iso).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      ...(withYear ? { year: "numeric" } : {}),
+      timeZone: "UTC",
+    });
+  return `${format(arrival, false)}–${format(departure, true)}`;
+}

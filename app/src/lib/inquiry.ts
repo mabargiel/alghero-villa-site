@@ -1,5 +1,4 @@
 import type { BookingSettings } from "@/lib/sanity/queries";
-import { isValidEmail } from "@/lib/validation";
 
 /** Shared by the modal, the contact page and `POST /api/contact`. */
 export type Party = {
@@ -7,6 +6,44 @@ export type Party = {
   children: number;
   childrenAges: Array<number | null>;
 };
+
+export const INITIAL_PARTY: Party = {
+  adults: 2,
+  children: 0,
+  childrenAges: [],
+};
+
+/** The contact fields of a booking request; `website` is the spam honeypot. */
+export type InquiryFormValues = {
+  firstName: string;
+  email: string;
+  phone: string;
+  purpose: string;
+  message: string;
+  acceptTerms: boolean;
+  website: string;
+};
+
+export const EMPTY_INQUIRY_FORM: InquiryFormValues = {
+  firstName: "",
+  email: "",
+  phone: "",
+  purpose: "",
+  message: "",
+  acceptTerms: false,
+  website: "",
+};
+
+/** Whether the guest has typed anything worth asking about before closing. */
+export function isInquiryDirty(form: InquiryFormValues): boolean {
+  return (
+    form.firstName !== "" ||
+    form.email !== "" ||
+    form.phone !== "" ||
+    form.purpose !== "" ||
+    form.message !== ""
+  );
+}
 
 export type ContactDetails = {
   firstName: string;
@@ -20,6 +57,12 @@ export type ContactProblem = "firstName" | "email" | "phone" | "acceptTerms";
 
 export const MAX_CHILD_AGE = 17;
 const PHONE_RE = /^\+?[\d\s()-]{6,30}$/;
+// Requires a dotted domain, which the browser's `type="email"` check does not.
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{1,255}$/;
+
+function isValidEmail(email: string): boolean {
+  return EMAIL_RE.test(email.trim());
+}
 
 export function isValidPhone(phone: string): boolean {
   const trimmed = phone.trim();
@@ -65,5 +108,3 @@ export function resizeAges(
 ): Array<number | null> {
   return Array.from({ length: children }, (_, i) => ages[i] ?? null);
 }
-
-export const WHATSAPP_URL = "https://wa.me/393207171841";

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   blocksToRanges,
+  buildDisabledMatcher,
   findStayProblem,
   mergeRanges,
+  villaDate,
 } from "@/lib/availability/ranges";
-import { buildDisabledMatcher } from "@/components/AvailabilityCalendar";
 import {
   DEFAULT_BOOKING_SETTINGS,
   type PricingConfig,
@@ -109,5 +110,14 @@ describe("calendar disabled matcher", () => {
     });
     expect(disabled(day("2027-09-01"))).toBe(false);
     expect(disabled(day("2027-09-02"))).toBe(true);
+  });
+});
+
+describe("villaDate", () => {
+  it("reads an instant as the calendar day in Sardinia", () => {
+    // 23:30 UTC on 31 Dec is already 1 Jan in Rome.
+    expect(villaDate(new Date(Date.UTC(2026, 11, 31, 23, 30)))).toBe(
+      "2027-01-01",
+    );
   });
 });

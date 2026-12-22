@@ -3,9 +3,13 @@
 import { Phone, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import SocialIcon from "@/components/SocialIcon";
+import { CONTACT_EMAIL, PHONES } from "@/lib/contactInfo";
 
 const VILLA_COORDS = "40.58021945061172,8.3685655685544";
 const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${VILLA_COORDS}`;
+
+const contactLinkClass =
+  "inline-flex items-center gap-3 text-sm font-medium text-[var(--foreground)] transition hover:text-[var(--accent-warm)]";
 
 export default function ContactInfoPanel() {
   const t = useTranslations("contact");
@@ -39,35 +43,21 @@ export default function ContactInfoPanel() {
       </div>
 
       <div className="flex flex-col gap-3">
-        <a
-          href="tel:+393207171841"
-          className="inline-flex items-center gap-3 text-sm font-medium text-[var(--foreground)] transition hover:text-[var(--accent-warm)]"
-        >
-          <Phone
-            className="h-4 w-4 text-[var(--accent-warm)]"
-            strokeWidth={1.8}
-          />
-          +39 320 717 1841
-        </a>
-        <a
-          href="tel:+48500290390"
-          className="inline-flex items-center gap-3 text-sm font-medium text-[var(--foreground)] transition hover:text-[var(--accent-warm)]"
-        >
-          <Phone
-            className="h-4 w-4 text-[var(--accent-warm)]"
-            strokeWidth={1.8}
-          />
-          +48 500 290 390
-        </a>
-        <a
-          href="mailto:contact@montecalvia.com"
-          className="inline-flex items-center gap-3 text-sm font-medium text-[var(--foreground)] transition hover:text-[var(--accent-warm)]"
-        >
+        {PHONES.map((phone) => (
+          <a key={phone.href} href={phone.href} className={contactLinkClass}>
+            <Phone
+              className="h-4 w-4 text-[var(--accent-warm)]"
+              strokeWidth={1.8}
+            />
+            {phone.display}
+          </a>
+        ))}
+        <a href={`mailto:${CONTACT_EMAIL}`} className={contactLinkClass}>
           <Mail
             className="h-4 w-4 text-[var(--accent-warm)]"
             strokeWidth={1.8}
           />
-          contact@montecalvia.com
+          {CONTACT_EMAIL}
         </a>
       </div>
 

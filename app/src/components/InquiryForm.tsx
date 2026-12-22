@@ -2,27 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import type { ContactProblem } from "@/lib/inquiry";
-
-export type InquiryFormValues = {
-  firstName: string;
-  email: string;
-  phone: string;
-  purpose: string;
-  message: string;
-  acceptTerms: boolean;
-  website: string;
-};
-
-export const emptyInquiryForm: InquiryFormValues = {
-  firstName: "",
-  email: "",
-  phone: "",
-  purpose: "",
-  message: "",
-  acceptTerms: false,
-  website: "",
-};
+import { FIELD_CLASS, fieldBorder } from "./formStyles";
+import type { ContactProblem, InquiryFormValues } from "@/lib/inquiry";
 
 type InquiryFormProps = Readonly<{
   values: InquiryFormValues;
@@ -46,6 +27,18 @@ function TermsLink({
   );
 }
 
+const TERMS_LINKS = {
+  rules: (chunks: React.ReactNode) => (
+    <TermsLink href="/house-rules">{chunks}</TermsLink>
+  ),
+  privacy: (chunks: React.ReactNode) => (
+    <TermsLink href="/privacy">{chunks}</TermsLink>
+  ),
+  terms: (chunks: React.ReactNode) => (
+    <TermsLink href="/house-rules#booking-terms">{chunks}</TermsLink>
+  ),
+};
+
 export default function InquiryForm({
   values,
   onChange,
@@ -54,12 +47,9 @@ export default function InquiryForm({
 }: InquiryFormProps) {
   const t = useTranslations("pricing");
 
-  const inputClass =
-    "rounded-xl border bg-white px-4 py-3 text-base text-[var(--foreground)] focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-1 focus:outline-none";
+  const inputClass = FIELD_CLASS;
   const borderClass = (key: ContactProblem) =>
-    problems.includes(key)
-      ? "border-rose-300"
-      : "border-[var(--surface-strong)]";
+    fieldBorder(problems.includes(key));
   const set =
     (field: keyof InquiryFormValues) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -160,17 +150,7 @@ export default function InquiryForm({
             problems.includes("acceptTerms") ? "text-rose-700" : undefined
           }
         >
-          {t.rich("acceptTerms", {
-            rules: (chunks) => (
-              <TermsLink href="/house-rules">{chunks}</TermsLink>
-            ),
-            privacy: (chunks) => (
-              <TermsLink href="/privacy">{chunks}</TermsLink>
-            ),
-            terms: (chunks) => (
-              <TermsLink href="/house-rules#booking-terms">{chunks}</TermsLink>
-            ),
-          })}
+          {t.rich("acceptTerms", TERMS_LINKS)}
         </span>
       </label>
 

@@ -1,4 +1,4 @@
-import { getPricingConfig } from "@/lib/sanity/queries";
+import { getPricingConfig, type PricingConfig } from "@/lib/sanity/queries";
 import { parseBusyRanges } from "./ical";
 import { blocksToRanges, mergeRanges, type BusyRange } from "./ranges";
 
@@ -12,7 +12,7 @@ type FeedResult = { busy: BusyRange[]; verified: boolean };
  * A failed read reports `verified: false`; with the data cache, a failed
  * background revalidation keeps serving the last good copy instead.
  */
-export async function readFeed({
+async function readFeed({
   fresh = false,
 }: { fresh?: boolean } = {}): Promise<FeedResult> {
   const url = process.env.HOSPITABLE_ICAL_URL;
@@ -38,15 +38,28 @@ export async function readFeed({
   }
 }
 
+/**
+ * Feed reservations merged with the CMS blocks. Pass `config` when the caller
+ * already loaded it; `includeBlocks: false` returns the feed alone (for the
+ * Studio calendar, which shows blocks separately).
+ */
 export async function getAvailability({
   fresh = false,
   includeBlocks = true,
-}: { fresh?: boolean; includeBlocks?: boolean } = {}) {
-  const [feed, config] = await Promise.all([
+  config,
+}: {
+  fresh?: boolean;
+  includeBlocks?: boolean;
+  config?: PricingConfig | null;
+} = {}) {
+  const [feed, loadedConfig] = await Promise.all([
     readFeed({ fresh }),
-    includeBlocks ? getPricingConfig() : Promise.resolve(null),
+    includeBlocks && config === undefined
+      ? getPricingConfig()
+      : Promise.resolve(config ?? null),
   ]);
-  const blocks = config ? blocksToRanges(config.blocks) : [];
+  const blocks =
+    includeBlocks && loadedConfig ? blocksToRanges(loadedConfig.blocks) : [];
   return {
     busy: mergeRanges([...feed.busy, ...blocks]),
     verified: feed.verified,

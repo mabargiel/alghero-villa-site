@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
+import { useLightbox } from "@/hooks/useLightbox";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import LucideIcon from "@/components/LucideIcon";
+import { AMENITY_TRANSLATION_KEYS } from "./amenities";
 
 type RoomImage = {
   altText: string;
@@ -19,85 +21,60 @@ type Room = {
   amenities: string[];
 };
 
-const amenityKeyMap: Record<string, string> = {
-  wifi: "amenityWifi",
-  climate: "amenityClimate",
-  crib: "amenityCrib",
-  "extra-bed": "amenityExtraBed",
-  "twin-double": "amenityTwinDouble",
-  bathroom: "amenityBathroom",
-  lounger: "amenityLounger",
-  kitchen: "amenityKitchen",
-  parking: "amenityParking",
-  "ice-maker": "amenityIceMaker",
-  "car-rental": "amenityCarRental",
-  "garden-furniture": "amenityGardenFurniture",
-};
-
 type RoomTilesGridProps = Readonly<{
   rooms: Room[];
 }>;
 
+function ArrowButton({
+  side,
+  label,
+  onClick,
+}: Readonly<{ side: "left" | "right"; label: string; onClick: () => void }>) {
+  return (
+    <button
+      className={`absolute top-1/2 ${side === "left" ? "left-3" : "right-3"} z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[var(--foreground)] shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition hover:shadow-[0_6px_20px_rgba(0,0,0,0.2)]`}
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={side === "left" ? "M11 4L6 9l5 5" : "M7 4l5 5-5 5"} />
+      </svg>
+    </button>
+  );
+}
+
 export default function RoomTilesGrid({ rooms }: RoomTilesGridProps) {
   const t = useTranslations("villa");
   const [lightboxRoom, setLightboxRoom] = useState<Room | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [nextIndex, setNextIndex] = useState<number | null>(null);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-
-  const images = useMemo(
-    () => lightboxRoom?.galleryImages ?? [],
-    [lightboxRoom],
-  );
-  const activeImage = images[activeIndex] ?? null;
-  const nextImage = nextIndex === null ? null : (images[nextIndex] ?? null);
+  const images = lightboxRoom?.galleryImages ?? [];
+  const clearRoom = useCallback(() => setLightboxRoom(null), []);
+  const {
+    activeIndex,
+    activeImage,
+    nextImage,
+    isTransitioning,
+    open,
+    close: closeLightbox,
+    showNext,
+    showPrev,
+    swipeHandlers,
+  } = useLightbox(images, clearRoom);
 
   function openLightbox(room: Room) {
     setLightboxRoom(room);
-    setActiveIndex(0);
+    open(0);
   }
-
-  function closeLightbox() {
-    setLightboxRoom(null);
-    setActiveIndex(0);
-    setNextIndex(null);
-    setIsTransitioning(false);
-  }
-
-  const showImage = useCallback(
-    (targetIndex: number) => {
-      if (targetIndex < 0 || targetIndex >= images.length || isTransitioning)
-        return;
-      setNextIndex(targetIndex);
-      setIsTransitioning(true);
-      setTimeout(() => {
-        setActiveIndex(targetIndex);
-        setNextIndex(null);
-        setIsTransitioning(false);
-      }, 220);
-    },
-    [images, isTransitioning],
-  );
-
-  const showNext = useCallback(() => {
-    showImage((activeIndex + 1) % images.length);
-  }, [activeIndex, images, showImage]);
-
-  const showPrev = useCallback(() => {
-    showImage((activeIndex - 1 + images.length) % images.length);
-  }, [activeIndex, images, showImage]);
-
-  useEffect(() => {
-    if (!lightboxRoom) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") closeLightbox();
-      if (event.key === "ArrowRight") showNext();
-      if (event.key === "ArrowLeft") showPrev();
-    }
-    globalThis.addEventListener("keydown", onKeyDown);
-    return () => globalThis.removeEventListener("keydown", onKeyDown);
-  }, [lightboxRoom, showNext, showPrev]);
 
   return (
     <>
@@ -136,14 +113,14 @@ export default function RoomTilesGrid({ rooms }: RoomTilesGridProps) {
                   <span
                     key={key}
                     className="inline-flex items-center gap-1 text-[10px] text-[var(--muted)] sm:text-xs"
-                    title={t(amenityKeyMap[key] ?? key)}
+                    title={t(AMENITY_TRANSLATION_KEYS[key] ?? key)}
                   >
                     <LucideIcon
                       name={key}
                       className="h-3 w-3 text-[var(--brand)] sm:h-3.5 sm:w-3.5"
                     />
                     <span className="hidden sm:inline">
-                      {t(amenityKeyMap[key] ?? key)}
+                      {t(AMENITY_TRANSLATION_KEYS[key] ?? key)}
                     </span>
                   </span>
                 ))}
@@ -179,24 +156,14 @@ export default function RoomTilesGrid({ rooms }: RoomTilesGridProps) {
             <p className="mb-3 text-center text-xs font-semibold tracking-[0.14em] text-[var(--muted)] uppercase">
               {lightboxRoom.title}
               <span className="ml-2 font-normal tracking-normal normal-case opacity-60">
-                {activeIndex + 1} / {images.length}
+                {(activeIndex ?? 0) + 1} / {images.length}
               </span>
             </p>
 
             <button
               type="button"
               className="relative mx-auto flex max-h-[70vh] cursor-default items-center justify-center border-none bg-transparent p-0"
-              onTouchStart={(e) =>
-                setTouchStartX(e.touches[0]?.clientX ?? null)
-              }
-              onTouchEnd={(e) => {
-                if (touchStartX === null) return;
-                const dx =
-                  (e.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
-                if (dx > 50) showPrev();
-                if (dx < -50) showNext();
-                setTouchStartX(null);
-              }}
+              {...swipeHandlers}
               aria-label={t("swipeToChangeAria")}
             >
               <div
@@ -229,44 +196,16 @@ export default function RoomTilesGrid({ rooms }: RoomTilesGridProps) {
 
             {images.length > 1 && (
               <>
-                <button
-                  className="absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[var(--foreground)] shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition hover:shadow-[0_6px_20px_rgba(0,0,0,0.2)]"
-                  type="button"
+                <ArrowButton
+                  side="left"
+                  label={t("previousPhotoAria")}
                   onClick={showPrev}
-                  aria-label={t("previousPhotoAria")}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 18 18"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M11 4L6 9l5 5" />
-                  </svg>
-                </button>
-                <button
-                  className="absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[var(--foreground)] shadow-[0_4px_14px_rgba(0,0,0,0.15)] transition hover:shadow-[0_6px_20px_rgba(0,0,0,0.2)]"
-                  type="button"
+                />
+                <ArrowButton
+                  side="right"
+                  label={t("nextPhotoAria")}
                   onClick={showNext}
-                  aria-label={t("nextPhotoAria")}
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 18 18"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M7 4l5 5-5 5" />
-                  </svg>
-                </button>
+                />
               </>
             )}
           </div>

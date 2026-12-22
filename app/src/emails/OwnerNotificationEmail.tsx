@@ -1,16 +1,6 @@
-import {
-  Body,
-  Column,
-  Container,
-  Head,
-  Hr,
-  Html,
-  Img,
-  Row,
-  Section,
-  Text,
-} from "@react-email/components";
-import { container, divider, footer, logo, main, priceText } from "./styles";
+import { Column, Hr, Row, Section, Text } from "@react-email/components";
+import EmailLayout from "./EmailLayout";
+import { divider, heading, priceText } from "./styles";
 
 export type OwnerEmailRow = { label: string; value: string };
 
@@ -50,63 +40,31 @@ export default function OwnerNotificationEmail({
   siteUrl,
 }: Readonly<OwnerNotificationEmailProps>) {
   return (
-    <Html>
-      <Head />
-      <Body style={main}>
-        <Container style={container}>
-          <Section style={logoSection}>
-            <Img
-              src={`${siteUrl}/favicon.png`}
-              width="48"
-              height="48"
-              alt="Villa Monte Calvia"
-              style={logo}
-            />
-          </Section>
+    <EmailLayout siteUrl={siteUrl} logoSize={48}>
+      <Text style={heading}>{content.heading}</Text>
+      {content.warning && <Text style={warning}>{content.warning}</Text>}
 
-          <Text style={heading}>{content.heading}</Text>
-          {content.warning && <Text style={warning}>{content.warning}</Text>}
-
-          {content.sections.map((section) => (
-            <Section key={section.title}>
-              <Hr style={divider} />
-              <Text style={sectionHeader}>{section.title}</Text>
-              <Rows rows={section.rows} />
-            </Section>
-          ))}
-
+      {content.sections.map((section) => (
+        <Section key={section.title}>
           <Hr style={divider} />
-          <Text style={sectionHeader}>{content.priceTitle}</Text>
-          <Rows rows={content.priceRows} />
-          <Text style={priceText}>
-            {content.totalLabel}: {content.total}
-          </Text>
+          <Text style={sectionHeader}>{section.title}</Text>
+          <Rows rows={section.rows} />
+        </Section>
+      ))}
 
-          <Hr style={divider} />
-          <Text style={sectionHeader}>{content.messageTitle}</Text>
-          <Text style={messageText}>{content.message}</Text>
+      <Hr style={divider} />
+      <Text style={sectionHeader}>{content.priceTitle}</Text>
+      <Rows rows={content.priceRows} />
+      <Text style={priceText}>
+        {content.totalLabel}: {content.total}
+      </Text>
 
-          <Hr style={divider} />
-          <Text style={footer}>
-            Villa Monte Calvia &middot; Alghero, Sardinia
-          </Text>
-        </Container>
-      </Body>
-    </Html>
+      <Hr style={divider} />
+      <Text style={sectionHeader}>{content.messageTitle}</Text>
+      <Text style={messageText}>{content.message}</Text>
+    </EmailLayout>
   );
 }
-
-const logoSection: React.CSSProperties = {
-  textAlign: "center" as const,
-  marginBottom: "24px",
-};
-
-const heading: React.CSSProperties = {
-  fontSize: "20px",
-  fontWeight: 600,
-  color: "#2C2825",
-  marginBottom: "8px",
-};
 
 const warning: React.CSSProperties = {
   fontSize: "14px",

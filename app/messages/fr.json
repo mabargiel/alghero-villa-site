@@ -1,7 +1,6 @@
 {
   "metadata": {
     "title": "Villa Monte Calvia — Alghero",
-    "titleTemplate": "{title} | Villa Monte Calvia",
     "description": "Une villa élégante et chaleureuse à Alghero avec un vaste jardin — idéale pour les familles et les groupes en quête de détente au cœur de la nature sarde.",
     "ogLocale": "fr_FR"
   },
@@ -15,8 +14,7 @@
     "logoAria": "Villa Monte Calvia — Page d'accueil",
     "facebookAria": "Facebook",
     "instagramAria": "Instagram",
-    "googleAria": "Google",
-    "bookNow": "Réserver"
+    "googleAria": "Google"
   },
   "home": {
     "heroTitle": "Journées calmes, longues soirées",
@@ -102,7 +100,6 @@
     "bedroomsTitle": "Chambres",
     "bedroomsSubtitle": "{count} chambres confortables avec salles de bain",
     "salonSubtitle": "Salon spacieux avec cuisine entièrement équipée",
-    "outdoorsLabel": "Extérieurs",
     "amenityWifi": "WiFi",
     "amenityClimate": "Climatisation",
     "amenityCrib": "Lit bébé",
@@ -159,8 +156,7 @@
     "previousPhotoAria": "Photo précédente",
     "nextPhotoAria": "Photo suivante",
     "ctaTitle": "Bienvenue à Villa Monte Calvia",
-    "ctaDescription": "Un choix idéal pour les familles et groupes d'amis qui apprécient l'espace et l'intimité. La villa est louée en exclusivité dans son intégralité.",
-    "ctaButton": "Vérifier la disponibilité"
+    "ctaDescription": "Un choix idéal pour les familles et groupes d'amis qui apprécient l'espace et l'intimité. La villa est louée en exclusivité dans son intégralité."
   },
   "pricing": {
     "checkAvailability": "Vérifier les disponibilités",
@@ -179,7 +175,6 @@
     "confirmDates": "Terminé",
     "back": "Retour",
     "seePrice": "Voir le prix",
-    "stayTotal": "Total séjour",
     "depositLabel": "Caution remboursable",
     "next": "Continuer",
     "nameLabel": "Prénom et nom",
@@ -224,9 +219,7 @@
     "description": "Écrivez-nous et nous vous répondrons avec les disponibilités et les détails du séjour.",
     "send": "Envoyer la demande de réservation",
     "sending": "Envoi en cours...",
-    "success": "Merci ! Nous vous répondrons dans les plus brefs délais.",
     "errorGeneric": "L'envoi du message a échoué.",
-    "errorUnknown": "Une erreur est survenue lors de l'envoi.",
     "arriveDate": "Date d'arrivée",
     "leaveDate": "Date de départ",
     "selectDates": "Sélectionner les dates",
@@ -334,7 +327,6 @@
     "sectionNature": "Nature",
     "sectionDayTrips": "Excursions",
     "sectionDiving": "Plongée",
-    "sectionMap": "Carte",
     "subgroupAlghero": "Plages d'Alghero",
     "subgroupSouth": "Côte sud",
     "subgroupNearby": "Plages aux alentours",
@@ -365,9 +357,7 @@
     "mapLegendTrips": "Excursions et plongée",
     "ctaTitle": "Bienvenue à Villa Monte Calvia",
     "ctaDescription": "Découvrez la beauté de la Sardaigne depuis la base idéale — espace, tranquillité et charme méditerranéen.",
-    "scrollAria": "Défiler vers le bas",
     "sectionNavAria": "Navigation des sections",
-    "bottomSheetClose": "Fermer",
     "loc_lido-di-alghero_name": "Lido di Alghero",
     "loc_san-giovanni_name": "Spiaggia di San Giovanni",
     "loc_baia-dei-venti_name": "La Baia dei Venti",
@@ -454,8 +444,6 @@
     "loc_grotta-di-nettuno_highlight": "À ne pas manquer !"
   },
   "common": {
-    "allRightsReserved": "© {year} Villa Monte Calvia. Tous droits réservés.",
-    "designedBy": "Conçu et réalisé par",
     "privacyPolicy": "Politique de confidentialité",
     "houseRules": "Règlement intérieur",
     "cookiePolicy": "Politique de cookies"

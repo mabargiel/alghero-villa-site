@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { fromIsoDate } from "@/lib/availability/ranges";
 import { formatCalendarDate } from "@/lib/date";
-import { formatPrice as formatPriceIntl } from "@/lib/format";
+import { formatEuro, formatPrice } from "@/lib/format";
 import type { StayPrice } from "@/lib/pricing";
 import type { BookingSettings } from "@/lib/sanity/queries";
 
@@ -31,7 +31,7 @@ export default function PriceSummary({
 
   const formatDate = (iso: string) =>
     formatCalendarDate(format, fromIsoDate(iso));
-  const formatPrice = (amount: number) => formatPriceIntl(locale, amount);
+  const euro = (amount: number) => formatEuro(locale, amount);
 
   return (
     <div className="flex flex-col gap-4">
@@ -68,11 +68,11 @@ export default function PriceSummary({
                 <div className="text-right whitespace-nowrap">
                   {segment.originalTotal !== undefined && (
                     <span className="mr-2 text-[var(--muted)] line-through">
-                      {formatPrice(segment.originalTotal)} €
+                      {euro(segment.originalTotal)}
                     </span>
                   )}
                   <span className="font-semibold text-[var(--foreground)]">
-                    {formatPrice(segment.total)} €
+                    {euro(segment.total)}
                   </span>
                 </div>
               </div>
@@ -82,7 +82,7 @@ export default function PriceSummary({
                 {t("cleaningLine")}
               </span>
               <span className="font-semibold whitespace-nowrap text-[var(--foreground)]">
-                {formatPrice(stay.cleaningFee)} €
+                {euro(stay.cleaningFee)}
               </span>
             </div>
           </div>
@@ -92,7 +92,7 @@ export default function PriceSummary({
           <p className="text-base font-bold text-[var(--foreground)]">
             {t("totalLine", {
               count: stay.nights,
-              total: formatPrice(stay.total),
+              total: formatPrice(locale, stay.total),
             })}
           </p>
           <p className="mt-1 flex items-center gap-2 text-sm text-emerald-700">
@@ -116,7 +116,7 @@ export default function PriceSummary({
             {t("depositLabel")}
           </span>
           <span className="text-base font-semibold whitespace-nowrap text-[var(--foreground)]">
-            {formatPrice(settings.depositAmount)} €
+            {euro(settings.depositAmount)}
           </span>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-[var(--muted)]">

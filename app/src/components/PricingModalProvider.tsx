@@ -21,8 +21,11 @@ type PricingModalContextType = {
   setRange: (range: DateRange | undefined) => void;
   config: PricingConfig | null;
   busy: BusyRange[];
-  /** Fetches availability unless the copy held here is younger than 10 minutes. */
-  refreshAvailability: () => void;
+  /**
+   * Fetches availability unless the copy held here is younger than 10 minutes;
+   * `force` refetches anyway (after a request bounced on taken dates).
+   */
+  refreshAvailability: (options?: { force?: boolean }) => void;
 };
 
 const PricingModalContext = createContext<PricingModalContextType>({
@@ -51,9 +54,9 @@ export default function PricingModalProvider({
   const fetchedAt = useRef(0);
   const inFlight = useRef(false);
 
-  const refreshAvailability = useCallback(() => {
+  const refreshAvailability = useCallback(({ force = false } = {}) => {
     const isFresh = Date.now() - fetchedAt.current < AVAILABILITY_MAX_AGE_MS;
-    if (isFresh || inFlight.current) return;
+    if ((isFresh && !force) || inFlight.current) return;
     inFlight.current = true;
     fetch("/api/availability")
       .then((response) => (response.ok ? response.json() : null))
@@ -82,19 +85,7 @@ export default function PricingModalProvider({
   return (
     <PricingModalContext.Provider value={contextValue}>
       {children}
-      {isOpen && config && (
-        <PricingModal
-          config={config}
-          busy={busy}
-          range={range}
-          onRangeChange={setRange}
-          onClose={() => setIsOpen(false)}
-          onDatesTaken={() => {
-            fetchedAt.current = 0;
-            refreshAvailability();
-          }}
-        />
-      )}
+      {isOpen && config && <PricingModal onClose={() => setIsOpen(false)} />}
     </PricingModalContext.Provider>
   );
 }

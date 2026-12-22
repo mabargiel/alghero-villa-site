@@ -7,9 +7,9 @@ import {
   getPricingConfig,
 } from "@/lib/sanity/queries";
 
-type Props = {
+type Props = Readonly<{
   params: Promise<{ locale: string }>;
-};
+}>;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

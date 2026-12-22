@@ -8,8 +8,9 @@ import ReviewsCarousel, {
   type Review,
 } from "@/components/home/ReviewsCarousel";
 import SplitSection from "@/components/home/SplitSection";
-import { resolveImage, type ResolvedImage } from "@/components/home/homeImage";
+import TextLink from "@/components/home/TextLink";
 import { Link } from "@/i18n/navigation";
+import { resolveImage, type ResolvedImage } from "@/components/home/homeImage";
 import { getHomePage } from "@/lib/sanity/queries";
 
 const DISTANCES = [
@@ -19,20 +20,6 @@ const DISTANCES = [
   "beaches",
   "airport",
 ];
-
-function TextLink({
-  href,
-  children,
-}: Readonly<{ href: string; children: React.ReactNode }>) {
-  return (
-    <Link
-      href={href}
-      className="text-sm font-semibold text-[var(--brand)] hover:underline"
-    >
-      {children} →
-    </Link>
-  );
-}
 
 export default async function HomePage() {
   const [home, t, tReviews] = await Promise.all([

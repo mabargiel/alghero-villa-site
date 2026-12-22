@@ -5,11 +5,12 @@ import { useTranslations } from "next-intl";
 
 import {
   MAX_CHILD_AGE,
-  WHATSAPP_URL,
   findPartyProblem,
   resizeAges,
   type Party,
 } from "@/lib/inquiry";
+import { WHATSAPP_URL } from "@/lib/contactInfo";
+import { FIELD_CLASS, fieldBorder } from "./formStyles";
 import type { BookingSettings } from "@/lib/sanity/queries";
 
 type PartyInputProps = Readonly<{
@@ -19,8 +20,13 @@ type PartyInputProps = Readonly<{
   showErrors: boolean;
 }>;
 
-const selectClass =
-  "rounded-xl border bg-white px-4 py-3 text-base text-[var(--foreground)] focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-1 focus:outline-none";
+/**
+ * Age fields are positional: children are only added or removed at the end,
+ * so the 1-based slot number is a stable identity for each field.
+ */
+function childSlots(ages: Array<number | null>) {
+  return ages.map((age, i) => ({ slot: i + 1, age }));
+}
 
 export default function PartyInput({
   value,
@@ -60,7 +66,7 @@ export default function PartyInput({
             onChange={(e) =>
               onChange({ ...value, adults: Number(e.target.value) })
             }
-            className={`${selectClass} border-[var(--surface-strong)]`}
+            className={`${FIELD_CLASS} ${fieldBorder(false)}`}
           >
             {Array.from(
               { length: settings.maxAdults + 1 },
@@ -77,7 +83,7 @@ export default function PartyInput({
           <select
             value={value.children}
             onChange={(e) => setChildren(Number(e.target.value))}
-            className={`${selectClass} border-[var(--surface-strong)]`}
+            className={`${FIELD_CLASS} ${fieldBorder(false)}`}
           >
             {Array.from({ length: maxChildren + 1 }, (_, i) => i).map(
               (count) => (
@@ -96,19 +102,19 @@ export default function PartyInput({
             {t("childrenAgesLabel")}
           </legend>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {value.childrenAges.map((age, index) => {
+            {childSlots(value.childrenAges).map(({ slot, age }) => {
               const invalid = showErrors && age === null;
               return (
                 <label
-                  key={index}
+                  key={slot}
                   className="grid gap-1 text-xs text-[var(--muted)]"
                 >
-                  {t("childAgeLabel", { number: index + 1 })}
+                  {t("childAgeLabel", { number: slot })}
                   <select
                     value={age ?? ""}
-                    onChange={(e) => setAge(index, e.target.value)}
+                    onChange={(e) => setAge(slot - 1, e.target.value)}
                     aria-invalid={invalid || undefined}
-                    className={`${selectClass} px-3 py-2 ${invalid ? "border-rose-300" : "border-[var(--surface-strong)]"}`}
+                    className={`${FIELD_CLASS} px-3 py-2 ${fieldBorder(invalid)}`}
                   >
                     <option value="">–</option>
                     {Array.from({ length: MAX_CHILD_AGE + 1 }, (_, i) => i).map(

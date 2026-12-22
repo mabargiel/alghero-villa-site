@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import CheckAvailabilityButton from "@/components/CheckAvailabilityButton";
-import { WHATSAPP_URL } from "@/lib/inquiry";
+import { WHATSAPP_URL } from "@/lib/contactInfo";
 import type { ResolvedImage } from "./homeImage";
 
 export default async function BookingStrip({

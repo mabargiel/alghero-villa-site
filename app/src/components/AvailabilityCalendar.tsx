@@ -4,63 +4,17 @@ import type { DateRange } from "react-day-picker";
 import { useTranslations } from "next-intl";
 
 import {
+  buildDisabledMatcher,
+  findStayProblem,
   fromIsoDate,
-  isNightAvailable,
   toIsoDate,
+  villaToday,
   type BusyRange,
 } from "@/lib/availability/ranges";
-import { addDaysIso, nightsBetween, resolveNight } from "@/lib/pricing";
+import { resolveNight } from "@/lib/pricing";
 import type { PricingConfig } from "@/lib/sanity/queries";
 import DateRangePicker from "./DateRangePicker";
-
-export function stayNights(range: DateRange | undefined): number {
-  if (!range?.from || !range?.to) return 0;
-  return nightsBetween(toIsoDate(range.from), toIsoDate(range.to));
-}
-
-export function isBelowMinNights(
-  range: DateRange | undefined,
-  minNights: number,
-): boolean {
-  const nights = stayNights(range);
-  return nights > 0 && nights < minNights;
-}
-
-function allNightsAvailable(
-  from: string,
-  to: string,
-  config: PricingConfig,
-  busy: BusyRange[],
-  today: string,
-): boolean {
-  for (let date = from; date < to; date = addDaysIso(date, 1)) {
-    if (!isNightAvailable(date, config, busy, today)) return false;
-  }
-  return true;
-}
-
-/**
- * A day is selectable as an arrival when its night is free. While the guest picks
- * the second end of a range, a day is also selectable when every night between it
- * and the first pick is free — so a departure may fall on the first night of
- * another stay (turnover day), or on a day that has no price itself.
- */
-export function buildDisabledMatcher(
-  config: PricingConfig,
-  busy: BusyRange[],
-  range: DateRange | undefined,
-) {
-  const today = toIsoDate(new Date());
-  const pendingFrom = range?.from && !range.to ? toIsoDate(range.from) : null;
-
-  return (date: Date) => {
-    const day = toIsoDate(date);
-    if (day < today) return true;
-    if (isNightAvailable(day, config, busy, today)) return false;
-    if (!pendingFrom || day <= pendingFrom) return true;
-    return !allNightsAvailable(pendingFrom, day, config, busy, today);
-  };
-}
+import { PRIMARY_BUTTON_CLASS } from "./formStyles";
 
 type AvailabilityCalendarProps = Readonly<{
   config: PricingConfig;
@@ -78,7 +32,7 @@ export default function AvailabilityCalendar({
   onConfirm,
 }: AvailabilityCalendarProps) {
   const t = useTranslations("pricing");
-  const today = toIsoDate(new Date());
+  const today = villaToday();
   const { minNights } = config.settings;
 
   const startMonth = (() => {
@@ -88,7 +42,7 @@ export default function AvailabilityCalendar({
     const firstFuture = config.periods
       .filter((period) => period.endDate >= today)
       .map((period) => (period.startDate < today ? today : period.startDate))
-      .sort()[0];
+      .sort((a, b) => a.localeCompare(b))[0];
     const start = firstFuture ? fromIsoDate(firstFuture) : new Date();
     return new Date(start.getFullYear(), start.getMonth());
   })();
@@ -97,9 +51,18 @@ export default function AvailabilityCalendar({
     Boolean(resolveNight(toIsoDate(date), config.periods)?.originalPrice);
   const hasPromotions = config.periods.some((period) => period.isPromotion);
 
-  const minNightsWarning = isBelowMinNights(range, minNights);
-  const rangeComplete = Boolean(range?.from && range?.to);
-  const canConfirm = rangeComplete && !minNightsWarning;
+  const problem =
+    range?.from && range?.to
+      ? findStayProblem(
+          toIsoDate(range.from),
+          toIsoDate(range.to),
+          config,
+          busy,
+          today,
+        )
+      : "missing";
+  const minNightsWarning = problem === "minNights";
+  const canConfirm = problem === null;
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -107,7 +70,7 @@ export default function AvailabilityCalendar({
         <DateRangePicker
           range={range}
           onRangeChange={onRangeChange}
-          disabled={buildDisabledMatcher(config, busy, range)}
+          disabled={buildDisabledMatcher(config, busy, range, today)}
           modifiers={{ promotion: isPromotionNight }}
           modifiersClassNames={{ promotion: "pricing-day-promotion" }}
           numberOfMonths={2}
@@ -142,7 +105,7 @@ export default function AvailabilityCalendar({
             type="button"
             onClick={onConfirm}
             disabled={!canConfirm}
-            className="rounded-xl bg-[var(--brand)] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_var(--shadow-brand)] transition hover:-translate-y-0.5 hover:bg-[var(--brand-hover)] hover:shadow-[0_12px_32px_-8px_var(--shadow-brand-strong)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+            className={PRIMARY_BUTTON_CLASS}
           >
             {t("confirmDates")}
           </button>

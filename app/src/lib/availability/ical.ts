@@ -1,6 +1,4 @@
-import type { BusyRange } from "./ranges";
-
-const VILLA_TIME_ZONE = "Europe/Rome";
+import { villaDate, type BusyRange } from "./ranges";
 
 function unfold(text: string): string[] {
   return text
@@ -13,13 +11,7 @@ function utcToVillaDate(value: string): string {
   const match = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/.exec(value);
   if (!match) return "";
   const [, y, mo, d, h, mi, s] = match.map(Number);
-  const instant = new Date(Date.UTC(y, mo - 1, d, h, mi, s));
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: VILLA_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(instant);
+  return villaDate(new Date(Date.UTC(y, mo - 1, d, h, mi, s)));
 }
 
 /**

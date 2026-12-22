@@ -3,20 +3,16 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
-type HeroImage = {
-  url: string;
-  alt: string;
-  objectPosition: string;
-};
+import type { ResolvedImage } from "@/components/home/homeImage";
 
 type HeroMediaProps = Readonly<{
-  poster?: HeroImage | null;
-  mobile?: HeroImage | null;
+  poster?: ResolvedImage | null;
+  mobile?: ResolvedImage | null;
   videoUrl?: string | null;
   videoUrlLight?: string | null;
 }>;
 
-const SLOW_CONNECTIONS = ["slow-2g", "2g", "3g"];
+const SLOW_CONNECTIONS = new Set(["slow-2g", "2g", "3g"]);
 
 /**
  * The video element is created only after mounting on a desktop viewport, so
@@ -38,7 +34,7 @@ function useDesktopVideoUrl(videoUrl?: string | null, light?: string | null) {
       const connection = (
         navigator as Navigator & { connection?: { effectiveType?: string } }
       ).connection;
-      const slow = SLOW_CONNECTIONS.includes(connection?.effectiveType ?? "");
+      const slow = SLOW_CONNECTIONS.has(connection?.effectiveType ?? "");
       setUrl(slow && light ? light : videoUrl);
     };
     pick();
@@ -74,7 +70,7 @@ export default function HeroMedia({
           priority
           sizes="100vw"
           className="object-cover md:hidden"
-          style={{ objectPosition: "50% 0%" }}
+          style={{ objectPosition: phonePhoto.objectPosition }}
         />
       )}
       {desktopPoster && (

@@ -38,42 +38,6 @@ export type MediaImage = {
   };
 };
 
-export type Hero = {
-  _id: string;
-  title?: string;
-  videoUrl?: string;
-  video?: {
-    asset: {
-      url: string;
-    };
-  };
-  videoLight?: {
-    asset: {
-      url: string;
-    };
-  };
-  images?: MediaImage[];
-  mobileImage?: MediaImage;
-};
-
-export type HomeSection = {
-  _id: string;
-  sectionKey: "property" | "interiors" | "garden" | "beaches" | "location";
-  image?: MediaImage;
-};
-
-export type MiniGallery = {
-  _id: string;
-  images: GalleryImage[];
-};
-
-export type AreaHighlight = {
-  _id: string;
-  images?: MediaImage[];
-};
-
-export type PricingPeriod = PricePeriod;
-
 export type DateBlock = {
   _key: string;
   startDate: string;
@@ -143,126 +107,9 @@ const galleryQuery = `
   }
 `;
 
-const heroQuery = `
-  *[_type == "hero"][0]{
-    _id,
-    title,
-    videoUrl,
-    video {
-      asset->{
-        url
-      }
-    },
-    videoLight {
-      asset->{
-        url
-      }
-    },
-    images[] {
-      altText,
-      image {
-        asset->{
-          _id,
-          url,
-          metadata { dimensions }
-        }
-      }
-    },
-    mobileImage {
-      altText,
-      image {
-        asset->{
-          _id,
-          url,
-          metadata { dimensions }
-        }
-      }
-    }
-  }
-`;
-
-const homeSectionsQuery = `
-  *[_type == "homeSection"]{
-    _id,
-    sectionKey,
-    image {
-      altText,
-      image {
-        asset->{
-          _id,
-          url,
-          metadata { dimensions }
-        }
-      }
-    }
-  }
-`;
-
-const miniGalleryQuery = `
-  *[_type == "miniGallery"][0]{
-    _id,
-    images[] {
-      _key,
-      asset->{
-        _id,
-        url,
-        metadata { dimensions }
-      }
-    }
-  }
-`;
-
-const areaHighlightQuery = `
-  *[_type == "areaHighlight"][0]{
-    _id,
-    images[] {
-      altText,
-      image {
-        asset->{
-          _id,
-          url,
-          metadata { dimensions }
-        }
-      }
-    }
-  }
-`;
-
-export async function getAreaHighlights() {
-  return sanityClient.fetch<AreaHighlight | null>(
-    areaHighlightQuery,
-    {},
-    { next: { revalidate: 300 } },
-  );
-}
-
 export async function getGallery() {
   return sanityClient.fetch<Gallery | null>(
     galleryQuery,
-    {},
-    { next: { revalidate: 300 } },
-  );
-}
-
-export async function getHero() {
-  return sanityClient.fetch<Hero | null>(
-    heroQuery,
-    {},
-    { next: { revalidate: 300 } },
-  );
-}
-
-export async function getHomeSections() {
-  return sanityClient.fetch<HomeSection[]>(
-    homeSectionsQuery,
-    {},
-    { next: { revalidate: 300 } },
-  );
-}
-
-export async function getMiniGallery() {
-  return sanityClient.fetch<MiniGallery | null>(
-    miniGalleryQuery,
     {},
     { next: { revalidate: 300 } },
   );
@@ -295,7 +142,7 @@ export async function getPricingConfig(): Promise<PricingConfig | null> {
   return {
     periods: result.periods,
     blocks: result.blocks,
-    settings: { ...DEFAULT_BOOKING_SETTINGS, ...(result.settings ?? {}) },
+    settings: { ...DEFAULT_BOOKING_SETTINGS, ...result.settings },
   };
 }
 

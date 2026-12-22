@@ -4,10 +4,23 @@ import type { PricingConfig } from "@/lib/sanity/queries";
 /** Busy nights from `from` (inclusive) to `to` (exclusive), as villa-local ISO dates. */
 export type BusyRange = { from: string; to: string };
 
-export type Availability = {
-  busy: BusyRange[];
-  updatedAt: string;
-};
+/** Dates in the feed, the CMS and the forms are calendar days at the villa. */
+const VILLA_TIME_ZONE = "Europe/Rome";
+
+/** Formats an instant as the villa's local calendar day, "YYYY-MM-DD". */
+export function villaDate(instant: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: VILLA_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instant);
+}
+
+/** Today at the villa, so the browser and the server agree near midnight. */
+export function villaToday(): string {
+  return villaDate(new Date());
+}
 
 /** Calendar `Date`s are local midnight; read them back as the same calendar day. */
 export function toIsoDate(date: Date): string {
@@ -47,11 +60,11 @@ export function blocksToRanges(blocks: PricingConfig["blocks"]): BusyRange[] {
     }));
 }
 
-export function isNightBusy(date: string, busy: BusyRange[]): boolean {
+function isNightBusy(date: string, busy: BusyRange[]): boolean {
   return busy.some((range) => range.from <= date && date < range.to);
 }
 
-export function isNightAvailable(
+function isNightAvailable(
   date: string,
   config: PricingConfig,
   busy: BusyRange[],
@@ -66,6 +79,20 @@ export function isNightAvailable(
 
 export type StayProblem = "order" | "minNights" | "unavailable";
 
+/** Whether every night of [from, to) is in the future, free and priced. */
+function allNightsAvailable(
+  from: string,
+  to: string,
+  config: PricingConfig,
+  busy: BusyRange[],
+  today: string,
+): boolean {
+  for (let date = from; date < to; date = addDaysIso(date, 1)) {
+    if (!isNightAvailable(date, config, busy, today)) return false;
+  }
+  return true;
+}
+
 /** Checks every night of [arrival, departure); the departure day itself may be busy. */
 export function findStayProblem(
   arrival: string,
@@ -77,10 +104,32 @@ export function findStayProblem(
   const nights = nightsBetween(arrival, departure);
   if (nights < 1) return "order";
   if (nights < config.settings.minNights) return "minNights";
-  for (let i = 0; i < nights; i++) {
-    if (!isNightAvailable(addDaysIso(arrival, i), config, busy, today)) {
-      return "unavailable";
-    }
+  if (!allNightsAvailable(arrival, departure, config, busy, today)) {
+    return "unavailable";
   }
   return null;
+}
+
+/**
+ * Builds the calendar's `disabled` matcher. A day is selectable as an arrival
+ * when its night is free. While the guest picks the second end of a range, a
+ * day is also selectable when every night between it and the first pick is
+ * free, so a departure may fall on the first night of another stay (turnover
+ * day) or on a day that has no price itself.
+ */
+export function buildDisabledMatcher(
+  config: PricingConfig,
+  busy: BusyRange[],
+  range: { from?: Date; to?: Date } | undefined,
+  today: string = villaToday(),
+) {
+  const pendingFrom = range?.from && !range.to ? toIsoDate(range.from) : null;
+
+  return (date: Date) => {
+    const day = toIsoDate(date);
+    if (day < today) return true;
+    if (isNightAvailable(day, config, busy, today)) return false;
+    if (!pendingFrom || day <= pendingFrom) return true;
+    return !allNightsAvailable(pendingFrom, day, config, busy, today);
+  };
 }

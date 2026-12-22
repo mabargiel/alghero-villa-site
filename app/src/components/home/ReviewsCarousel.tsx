@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import Eyebrow from "./Eyebrow";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
@@ -53,18 +54,15 @@ export default function ReviewsCarousel({
     <section className="bg-[var(--background)]">
       <div className="mx-auto max-w-6xl py-12 md:py-14">
         <div className="flex flex-col gap-2 px-4 md:flex-row md:items-baseline md:justify-between md:px-6">
-          <p className="text-xs font-semibold tracking-[0.2em] text-[var(--muted)] uppercase">
-            {t("eyebrow")}
-          </p>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
           <p className="text-sm font-semibold text-[var(--foreground)]">
             {t("rating")}
           </p>
         </div>
 
-        <div role="region" aria-label={t("regionLabel")}>
+        <section aria-label={t("regionLabel")}>
           <ul
             ref={trackRef}
-            tabIndex={0}
             className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 [scrollbar-width:none] md:px-6"
           >
             {reviews.map((review, index) => (
@@ -90,7 +88,7 @@ export default function ReviewsCarousel({
               </li>
             ))}
           </ul>
-        </div>
+        </section>
 
         <div className="mt-4 flex items-center justify-center gap-2 px-4 md:justify-end md:px-6">
           <div className="flex gap-2 md:hidden">

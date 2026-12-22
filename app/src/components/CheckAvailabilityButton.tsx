@@ -5,19 +5,13 @@ import { usePricingModal } from "./PricingModalProvider";
 
 export default function CheckAvailabilityButton({
   className,
-  translationNamespace = "pricing",
-  translationKey = "checkAvailability",
-}: Readonly<{
-  className?: string;
-  translationNamespace?: string;
-  translationKey?: string;
-}>) {
+}: Readonly<{ className?: string }>) {
   const { openModal } = usePricingModal();
-  const t = useTranslations(translationNamespace);
+  const t = useTranslations("pricing");
 
   return (
     <button type="button" className={className} onClick={openModal}>
-      {t(translationKey)}
+      {t("checkAvailability")}
     </button>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
-import type { InquiryFormValues } from "@/components/InquiryForm";
-import type { Party } from "@/lib/inquiry";
+import type { InquiryFormValues, Party } from "@/lib/inquiry";
 import { readFbCookies } from "@/lib/meta/fb-cookies";
 
 export type SubmitResult =

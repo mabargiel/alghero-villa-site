@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { SHOW_RELAXATION_AREA_NEW } from "@/config/features";
 import { Link } from "@/i18n/navigation";
@@ -11,6 +12,12 @@ export type FeatureTile = {
   image: ResolvedImage | null;
   isNew?: boolean;
 };
+
+function renderStrong(chunks: ReactNode) {
+  return (
+    <strong className="font-semibold text-[var(--brand)]">{chunks}</strong>
+  );
+}
 
 export default async function FeatureTiles({
   tiles,
@@ -53,13 +60,7 @@ export default async function FeatureTiles({
         </ul>
         {SHOW_RELAXATION_AREA_NEW && (
           <p className="mt-4 text-sm text-[var(--muted)]">
-            {t.rich("newForSummer", {
-              strong: (chunks) => (
-                <strong className="font-semibold text-[var(--brand)]">
-                  {chunks}
-                </strong>
-              ),
-            })}
+            {t.rich("newForSummer", { strong: renderStrong })}
           </p>
         )}
       </div>

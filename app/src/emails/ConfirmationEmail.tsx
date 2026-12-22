@@ -1,15 +1,7 @@
-import {
-  Body,
-  Container,
-  Head,
-  Hr,
-  Html,
-  Img,
-  Link,
-  Section,
-  Text,
-} from "@react-email/components";
-import { container, divider, footer, logo, main } from "./styles";
+import { Hr, Link, Text } from "@react-email/components";
+import { CONTACT_EMAIL, PHONES, WHATSAPP_URL } from "@/lib/contactInfo";
+import EmailLayout from "./EmailLayout";
+import { divider, heading } from "./styles";
 
 /** All strings arrive already translated and filled in for the guest's language. */
 export type ConfirmationEmailText = {
@@ -29,60 +21,27 @@ export default function ConfirmationEmail({
   siteUrl,
 }: Readonly<ConfirmationEmailProps>) {
   return (
-    <Html>
-      <Head />
-      <Body style={main}>
-        <Container style={container}>
-          <Section style={logoSection}>
-            <Img
-              src={`${siteUrl}/favicon.png`}
-              width="64"
-              height="64"
-              alt="Villa Monte Calvia"
-              style={logo}
-            />
-          </Section>
+    <EmailLayout siteUrl={siteUrl} logoSize={64}>
+      <Text style={heading}>{text.greeting}</Text>
+      <Text style={bodyText}>{text.request}</Text>
+      <Text style={bodyText}>{text.notConfirmed}</Text>
 
-          <Text style={greeting}>{text.greeting}</Text>
-          <Text style={bodyText}>{text.request}</Text>
-          <Text style={bodyText}>{text.notConfirmed}</Text>
+      <Hr style={divider} />
 
-          <Hr style={divider} />
-
-          <Text style={bodyText}>{text.signature}</Text>
-          <Text style={contactText}>
-            <Link href="https://wa.me/393207171841" style={link}>
-              +39 320 717 1841 (WhatsApp)
-            </Link>
-          </Text>
-          <Text style={contactText}>
-            <Link href="mailto:contact@montecalvia.com" style={link}>
-              contact@montecalvia.com
-            </Link>
-          </Text>
-
-          <Hr style={divider} />
-
-          <Text style={footer}>
-            Villa Monte Calvia &middot; Alghero, Sardinia
-          </Text>
-        </Container>
-      </Body>
-    </Html>
+      <Text style={bodyText}>{text.signature}</Text>
+      <Text style={contactText}>
+        <Link href={WHATSAPP_URL} style={link}>
+          {PHONES[0].display} (WhatsApp)
+        </Link>
+      </Text>
+      <Text style={contactText}>
+        <Link href={`mailto:${CONTACT_EMAIL}`} style={link}>
+          {CONTACT_EMAIL}
+        </Link>
+      </Text>
+    </EmailLayout>
   );
 }
-
-const logoSection: React.CSSProperties = {
-  textAlign: "center" as const,
-  marginBottom: "32px",
-};
-
-const greeting: React.CSSProperties = {
-  fontSize: "20px",
-  fontWeight: 600,
-  color: "#2C2825",
-  marginBottom: "16px",
-};
 
 const bodyText: React.CSSProperties = {
   fontSize: "15px",

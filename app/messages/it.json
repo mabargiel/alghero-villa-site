@@ -1,7 +1,6 @@
 {
   "metadata": {
     "title": "Villa Monte Calvia — Alghero",
-    "titleTemplate": "{title} | Villa Monte Calvia",
     "description": "Un'elegante e accogliente villa ad Alghero con un ampio giardino — perfetta per famiglie e gruppi in cerca di relax nella natura della Sardegna.",
     "ogLocale": "it_IT"
   },
@@ -15,8 +14,7 @@
     "logoAria": "Villa Monte Calvia — Pagina principale",
     "facebookAria": "Facebook",
     "instagramAria": "Instagram",
-    "googleAria": "Google",
-    "bookNow": "Prenota ora"
+    "googleAria": "Google"
   },
   "home": {
     "heroTitle": "Giorni tranquilli, serate lunghe",
@@ -102,7 +100,6 @@
     "bedroomsTitle": "Camere da letto",
     "bedroomsSubtitle": "{count} comode camere con bagno",
     "salonSubtitle": "Ampio soggiorno con cucina completamente attrezzata",
-    "outdoorsLabel": "Esterni",
     "amenityWifi": "WiFi",
     "amenityClimate": "Aria condizionata",
     "amenityCrib": "Lettino",
@@ -159,8 +156,7 @@
     "previousPhotoAria": "Foto precedente",
     "nextPhotoAria": "Foto successiva",
     "ctaTitle": "Benvenuti a Villa Monte Calvia",
-    "ctaDescription": "La scelta ideale per famiglie e gruppi di amici che apprezzano lo spazio e la privacy. La villa è affittata in esclusiva per intero.",
-    "ctaButton": "Verifica disponibilità"
+    "ctaDescription": "La scelta ideale per famiglie e gruppi di amici che apprezzano lo spazio e la privacy. La villa è affittata in esclusiva per intero."
   },
   "pricing": {
     "checkAvailability": "Verifica disponibilità",
@@ -179,7 +175,6 @@
     "confirmDates": "Fatto",
     "back": "Indietro",
     "seePrice": "Vedi prezzo",
-    "stayTotal": "Totale soggiorno",
     "depositLabel": "Cauzione rimborsabile",
     "next": "Avanti",
     "nameLabel": "Nome e cognome",
@@ -224,9 +219,7 @@
     "description": "Scriveteci e vi risponderemo con informazioni sulla disponibilità e i dettagli del soggiorno.",
     "send": "Invia richiesta di prenotazione",
     "sending": "Invio in corso...",
-    "success": "Grazie! Vi risponderemo al più presto.",
     "errorGeneric": "Invio del messaggio non riuscito.",
-    "errorUnknown": "Si è verificato un errore durante l'invio.",
     "arriveDate": "Data di arrivo",
     "leaveDate": "Data di partenza",
     "selectDates": "Seleziona le date",
@@ -334,7 +327,6 @@
     "sectionNature": "Natura",
     "sectionDayTrips": "Escursioni",
     "sectionDiving": "Immersioni",
-    "sectionMap": "Mappa",
     "subgroupAlghero": "Spiagge di Alghero",
     "subgroupSouth": "Costa meridionale",
     "subgroupNearby": "Spiagge nei dintorni",
@@ -365,9 +357,7 @@
     "mapLegendTrips": "Escursioni e immersioni",
     "ctaTitle": "Benvenuti a Villa Monte Calvia",
     "ctaDescription": "Scoprite la bellezza della Sardegna dalla base perfetta — spazio, tranquillità e fascino mediterraneo.",
-    "scrollAria": "Scorri verso il basso",
     "sectionNavAria": "Navigazione sezioni",
-    "bottomSheetClose": "Chiudi",
     "loc_lido-di-alghero_name": "Lido di Alghero",
     "loc_lido-di-alghero": "La spiaggia cittadina più vicina al centro storico. Un ampio arenile che si estende dal porto lungo il lungomare principale.",
     "loc_san-giovanni_name": "Spiaggia di San Giovanni",
@@ -454,8 +444,6 @@
     "loc_porto-conte-diving": "La baia di Porto Conte è il punto di partenza per crociere lungo la costa verso la Grotta di Nettuno e Capo Caccia. Noleggio barche e crociere organizzate in pontone."
   },
   "common": {
-    "allRightsReserved": "© {year} Villa Monte Calvia. Tutti i diritti riservati.",
-    "designedBy": "Progettato e realizzato da",
     "privacyPolicy": "Informativa sulla privacy",
     "houseRules": "Regolamento",
     "cookiePolicy": "Politica sui cookie"

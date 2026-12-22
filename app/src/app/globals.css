@@ -129,143 +129,11 @@ h4 {
   transform: translateY(0);
 }
 
-.mini-gallery-item {
-  opacity: 0;
-  transform: translateY(10px) scale(0.98);
-  transition:
-    opacity 700ms ease,
-    transform 700ms ease;
-}
-
-.mini-gallery-item img {
-  transition: transform 0.35s ease;
-}
-
-.mini-gallery-item:hover img {
-  transform: scale(1.06);
-}
-
-.reveal-visible .mini-gallery-item {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.amenity-item {
-  opacity: 0;
-  transform: translateY(14px) scale(0.92);
-  transition:
-    opacity 600ms ease,
-    transform 600ms ease;
-}
-
-.reveal-visible .amenity-item {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.highlight-card-item {
-  opacity: 0;
-  transform: translateY(14px) scale(0.96);
-  transition:
-    opacity 600ms ease,
-    transform 600ms ease;
-}
-
-.reveal-visible .highlight-card-item {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.hero-motion {
-  background:
-    radial-gradient(circle at 20% 20%, rgb(45 90 74 / 18%), transparent 55%),
-    radial-gradient(circle at 80% 30%, rgb(232 226 214 / 55%), transparent 60%);
-  background-size: 140% 140%;
-  animation: hero-pan 18s ease-in-out infinite;
-  opacity: 0.25;
-}
-
-@keyframes hero-pan {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-
-  .hero-motion {
-    animation: none;
-  }
-}
-
-.hero-scroll-indicator {
-  animation: hero-scroll 2.2s ease-in-out infinite;
-}
-
-@keyframes hero-scroll {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.65;
-  }
-
-  50% {
-    transform: translateY(10px);
-    opacity: 1;
-  }
-}
-
-.hero-scroll-indicator span span {
-  animation: hero-scroll-dot 2.2s ease-in-out infinite;
-}
-
-@keyframes hero-scroll-dot {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.9;
-  }
-
-  50% {
-    transform: translateY(8px);
-    opacity: 0.4;
-  }
-}
-
-.hero-shell {
-  position: relative;
-}
-
-.hero-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #1a2420;
-  z-index: 30;
-  pointer-events: none;
-  animation: hero-shell-reveal 2400ms ease-out forwards;
-}
-
-@keyframes hero-shell-reveal {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
   }
 }
 
@@ -325,28 +193,20 @@ h4 {
 
 /* stylelint-enable custom-property-pattern, no-descending-specificity */
 
-/* Legend swatches */
-.pricing-legend-0 {
-  background: #6aae88;
-}
-
-.pricing-legend-1 {
-  background: #c49a4a;
-}
-
-.pricing-legend-2 {
-  background: #b86e48;
-}
-
 /* ── Pricing modal ───────────────────────────────────── */
 
 .pricing-modal-backdrop::backdrop {
   background: rgb(0 0 0 / 50%);
-  animation: pricing-modal-fade-in 200ms ease-out;
 }
 
-.pricing-modal-content {
-  animation: pricing-modal-slide-up 250ms ease-out;
+@media (prefers-reduced-motion: no-preference) {
+  .pricing-modal-backdrop::backdrop {
+    animation: pricing-modal-fade-in 200ms ease-out;
+  }
+
+  .pricing-modal-content {
+    animation: pricing-modal-slide-up 250ms ease-out;
+  }
 }
 
 @keyframes pricing-modal-fade-in {

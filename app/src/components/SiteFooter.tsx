@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import CookiePreferencesButton from "@/components/CookiePreferencesButton";
 import { Link } from "@/i18n/navigation";
-import { WHATSAPP_URL } from "@/lib/inquiry";
+import { CONTACT_EMAIL, PHONES, WHATSAPP_URL } from "@/lib/contactInfo";
 
 const MAP_URL =
   "https://www.google.com/maps/search/?api=1&query=Villa+Monte+Calvia+Alghero";
@@ -29,16 +29,13 @@ export default async function SiteFooter() {
               {t("contactTitle")}
             </h2>
             <ul className="space-y-1.5 text-[var(--muted)]">
-              <li>
-                <a href="tel:+393207171841" className={linkClass}>
-                  +39 320 717 1841
-                </a>
-              </li>
-              <li>
-                <a href="tel:+48500290390" className={linkClass}>
-                  +48 500 290 390
-                </a>
-              </li>
+              {PHONES.map((phone) => (
+                <li key={phone.href}>
+                  <a href={phone.href} className={linkClass}>
+                    {phone.display}
+                  </a>
+                </li>
+              ))}
               <li>
                 <a
                   href={WHATSAPP_URL}
@@ -50,8 +47,8 @@ export default async function SiteFooter() {
                 </a>
               </li>
               <li>
-                <a href="mailto:contact@montecalvia.com" className={linkClass}>
-                  contact@montecalvia.com
+                <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+                  {CONTACT_EMAIL}
                 </a>
               </li>
               <li>
