@@ -4,22 +4,20 @@ import { Calendar, ChevronDown } from "lucide-react";
 import { useTranslations, useFormatter } from "next-intl";
 import type { DateRange } from "react-day-picker";
 
+import { toIsoDate } from "@/lib/availability/ranges";
 import { formatCalendarDate } from "@/lib/date";
+import { nightsBetween } from "@/lib/pricing";
 
 type CollapsedDateInputProps = Readonly<{
   range: DateRange | undefined;
   onExpand: () => void;
-  highlight?: boolean;
   invalid?: boolean;
-  describedById?: string;
 }>;
 
 export default function CollapsedDateInput({
   range,
   onExpand,
-  highlight,
   invalid,
-  describedById,
 }: CollapsedDateInputProps) {
   const t = useTranslations("pricing");
   const format = useFormatter();
@@ -30,21 +28,18 @@ export default function CollapsedDateInput({
 
   const filled = Boolean(range?.from && range?.to);
   const nights = filled
-    ? Math.round(
-        (range!.to!.getTime() - range!.from!.getTime()) / (1000 * 60 * 60 * 24),
-      )
+    ? nightsBetween(toIsoDate(range!.from!), toIsoDate(range!.to!))
     : 0;
 
   return (
     <button
       type="button"
       onClick={onExpand}
-      aria-describedby={describedById}
       className={`group flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left transition focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-1 focus:outline-none ${
         invalid
           ? "border-rose-300"
           : "border-[var(--surface-strong)] hover:border-[var(--brand)]/40"
-      } ${highlight ? "ring-2 ring-[var(--brand)]/40" : ""}`}
+      }`}
     >
       <Calendar
         className="h-5 w-5 shrink-0 text-[var(--muted)] transition group-hover:text-[var(--brand)]"
@@ -54,9 +49,9 @@ export default function CollapsedDateInput({
         {filled ? (
           <span className="text-[var(--foreground)]">
             {formatDate(range!.from!)} – {formatDate(range!.to!)}
-            <span className="text-[var(--muted)]"> · {nights} </span>
             <span className="text-[var(--muted)]">
-              {t("nights", { count: nights })}
+              {" "}
+              · {t("nightsCount", { count: nights })}
             </span>
           </span>
         ) : (

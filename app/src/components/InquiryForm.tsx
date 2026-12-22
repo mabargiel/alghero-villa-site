@@ -1,55 +1,78 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-
-export type InquiryFormValues = {
-  firstName: string;
-  email: string;
-  phone: string;
-  message: string;
-  website: string;
-};
+import { Link } from "@/i18n/navigation";
+import { FIELD_CLASS, fieldBorder } from "./formStyles";
+import type { ContactProblem, InquiryFormValues } from "@/lib/inquiry";
 
 type InquiryFormProps = Readonly<{
   values: InquiryFormValues;
-  onChange: (
-    field: keyof InquiryFormValues,
-  ) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-  invalid: Partial<Record<keyof InquiryFormValues, boolean>>;
+  onChange: (values: InquiryFormValues) => void;
+  problems: ContactProblem[];
   disabled?: boolean;
 }>;
+
+function TermsLink({
+  href,
+  children,
+}: Readonly<{ href: string; children: React.ReactNode }>) {
+  return (
+    <Link
+      href={href}
+      target="_blank"
+      className="font-medium text-[var(--accent-sky)] underline underline-offset-2"
+    >
+      {children}
+    </Link>
+  );
+}
+
+const TERMS_LINKS = {
+  rules: (chunks: React.ReactNode) => (
+    <TermsLink href="/house-rules">{chunks}</TermsLink>
+  ),
+  privacy: (chunks: React.ReactNode) => (
+    <TermsLink href="/privacy">{chunks}</TermsLink>
+  ),
+  terms: (chunks: React.ReactNode) => (
+    <TermsLink href="/house-rules#booking-terms">{chunks}</TermsLink>
+  ),
+};
 
 export default function InquiryForm({
   values,
   onChange,
-  invalid,
+  problems,
   disabled,
 }: InquiryFormProps) {
   const t = useTranslations("pricing");
 
-  const inputClass =
-    "rounded-xl border bg-white px-4 py-3 text-base text-[var(--foreground)] focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-1 focus:outline-none";
-  const borderClass = (key: keyof InquiryFormValues) =>
-    invalid[key] ? "border-rose-300" : "border-[var(--surface-strong)]";
+  const inputClass = FIELD_CLASS;
+  const borderClass = (key: ContactProblem) =>
+    fieldBorder(problems.includes(key));
+  const set =
+    (field: keyof InquiryFormValues) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      onChange({ ...values, [field]: e.target.value });
 
   return (
     <div className="grid gap-4">
       <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
-        {t("nameLabel")}
+        {t("nameLabel")} *
         <input
           name="firstName"
           required
-          autoComplete="given-name"
+          autoComplete="name"
           disabled={disabled}
           value={values.firstName}
-          onChange={onChange("firstName")}
-          aria-invalid={invalid.firstName || undefined}
+          onChange={set("firstName")}
+          aria-invalid={problems.includes("firstName") || undefined}
           className={`${inputClass} ${borderClass("firstName")}`}
         />
       </label>
 
       <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
-        {t("emailLabel")}
+        {t("emailLabel")} *
         <input
           name="email"
           type="email"
@@ -57,22 +80,43 @@ export default function InquiryForm({
           autoComplete="email"
           disabled={disabled}
           value={values.email}
-          onChange={onChange("email")}
-          aria-invalid={invalid.email || undefined}
+          onChange={set("email")}
+          aria-invalid={problems.includes("email") || undefined}
           className={`${inputClass} ${borderClass("email")}`}
         />
       </label>
 
       <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
-        {t("phoneLabelOptional")}
+        {t("phoneLabel")} *
         <input
           name="phone"
           type="tel"
+          required
           autoComplete="tel"
+          placeholder="+48 …"
           disabled={disabled}
           value={values.phone}
-          onChange={onChange("phone")}
+          onChange={set("phone")}
+          aria-invalid={problems.includes("phone") || undefined}
           className={`${inputClass} ${borderClass("phone")}`}
+        />
+        {problems.includes("phone") && (
+          <span className="text-sm text-rose-700" role="alert">
+            {t("phoneError")}
+          </span>
+        )}
+      </label>
+
+      <label className="grid gap-2 text-sm font-medium text-[var(--muted)]">
+        {t("purposeLabel")}
+        <input
+          name="purpose"
+          maxLength={120}
+          placeholder={t("purposePlaceholder")}
+          disabled={disabled}
+          value={values.purpose}
+          onChange={set("purpose")}
+          className={`${inputClass} border-[var(--surface-strong)]`}
         />
       </label>
 
@@ -83,9 +127,31 @@ export default function InquiryForm({
           rows={3}
           disabled={disabled}
           value={values.message}
-          onChange={onChange("message")}
-          className={`${inputClass} ${borderClass("message")} min-h-[88px] resize-y`}
+          onChange={set("message")}
+          className={`${inputClass} min-h-[88px] resize-y border-[var(--surface-strong)]`}
         />
+      </label>
+
+      <label className="flex items-start gap-3 text-sm text-[var(--muted)]">
+        <input
+          type="checkbox"
+          name="acceptTerms"
+          required
+          disabled={disabled}
+          checked={values.acceptTerms}
+          onChange={(e) =>
+            onChange({ ...values, acceptTerms: e.target.checked })
+          }
+          aria-invalid={problems.includes("acceptTerms") || undefined}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--brand)]"
+        />
+        <span
+          className={
+            problems.includes("acceptTerms") ? "text-rose-700" : undefined
+          }
+        >
+          {t.rich("acceptTerms", TERMS_LINKS)}
+        </span>
       </label>
 
       <label className="sr-only" aria-hidden="true">
@@ -96,7 +162,7 @@ export default function InquiryForm({
           className="sr-only"
           name="website"
           value={values.website}
-          onChange={onChange("website")}
+          onChange={set("website")}
         />
       </label>
     </div>

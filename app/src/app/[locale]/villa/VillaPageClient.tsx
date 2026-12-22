@@ -8,21 +8,7 @@ import CtaSection from "@/components/CtaSection";
 import LucideIcon from "@/components/LucideIcon";
 import VillaSubNav from "./VillaSubNav";
 import RoomTilesGrid from "./RoomTilesGrid";
-
-const amenityTranslationKeys: Record<string, string> = {
-  wifi: "amenityWifi",
-  climate: "amenityClimate",
-  crib: "amenityCrib",
-  "extra-bed": "amenityExtraBed",
-  "twin-double": "amenityTwinDouble",
-  bathroom: "amenityBathroom",
-  lounger: "amenityLounger",
-  kitchen: "amenityKitchen",
-  parking: "amenityParking",
-  "ice-maker": "amenityIceMaker",
-  "car-rental": "amenityCarRental",
-  "garden-furniture": "amenityGardenFurniture",
-};
+import { AMENITY_TRANSLATION_KEYS } from "./amenities";
 
 type ImageData = {
   altText: string;
@@ -80,7 +66,7 @@ export default function VillaPageClient({
   ];
 
   function getAmenityLabel(key: string): string {
-    const translationKey = amenityTranslationKeys[key];
+    const translationKey = AMENITY_TRANSLATION_KEYS[key];
     return translationKey ? t(translationKey as Parameters<typeof t>[0]) : key;
   }
 

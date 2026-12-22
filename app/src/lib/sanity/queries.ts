@@ -1,3 +1,4 @@
+import type { PricePeriod } from "@/lib/pricing";
 import { sanityClient } from "./client";
 
 export type GalleryImage = {
@@ -37,62 +38,38 @@ export type MediaImage = {
   };
 };
 
-export type Hero = {
-  _id: string;
-  title?: string;
-  videoUrl?: string;
-  video?: {
-    asset: {
-      url: string;
-    };
-  };
-  videoLight?: {
-    asset: {
-      url: string;
-    };
-  };
-  images?: MediaImage[];
-  mobileImage?: MediaImage;
-};
-
-export type HomeSection = {
-  _id: string;
-  sectionKey: "property" | "interiors" | "garden" | "beaches" | "location";
-  image?: MediaImage;
-};
-
-export type MiniGallery = {
-  _id: string;
-  images: GalleryImage[];
-};
-
-export type AreaHighlight = {
-  _id: string;
-  images?: MediaImage[];
-};
-
-export type PricingPromotion = {
+export type DateBlock = {
   _key: string;
-  label: string;
   startDate: string;
   endDate: string;
-  type: "percentage" | "fixed";
-  value: number;
 };
 
-export type PricingRange = {
-  _key: string;
-  label: string;
-  startDate: string;
-  endDate: string;
-  pricePerDay: number;
-  promotions?: PricingPromotion[];
+export type BookingSettings = {
+  cleaningFee: number;
+  minNights: number;
+  depositAmount: number;
+  checkInFrom: string;
+  checkInUntil: string;
+  checkOutBy: string;
+  maxAdults: number;
+  maxPeople: number;
 };
 
 export type PricingConfig = {
-  _id: string;
-  baseRanges: PricingRange[];
-  perks?: string[];
+  periods: PricePeriod[];
+  blocks: DateBlock[];
+  settings: BookingSettings;
+};
+
+export const DEFAULT_BOOKING_SETTINGS: BookingSettings = {
+  cleaningFee: 450,
+  minNights: 7,
+  depositAmount: 1000,
+  checkInFrom: "16:00",
+  checkInUntil: "22:00",
+  checkOutBy: "10:00",
+  maxAdults: 10,
+  maxPeople: 12,
 };
 
 export type VillaRoomImages = {
@@ -130,99 +107,6 @@ const galleryQuery = `
   }
 `;
 
-const heroQuery = `
-  *[_type == "hero"][0]{
-    _id,
-    title,
-    videoUrl,
-    video {
-      asset->{
-        url
-      }
-    },
-    videoLight {
-      asset->{
-        url
-      }
-    },
-    images[] {
-      altText,
-      image {
-        asset->{
-          _id,
-          url,
-          metadata { dimensions }
-        }
-      }
-    },
-    mobileImage {
-      altText,
-      image {
-        asset->{
-          _id,
-          url,
-          metadata { dimensions }
-        }
-      }
-    }
-  }
-`;
-
-const homeSectionsQuery = `
-  *[_type == "homeSection"]{
-    _id,
-    sectionKey,
-    image {
-      altText,
-      image {
-        asset->{
-          _id,
-          url,
-          metadata { dimensions }
-        }
-      }
-    }
-  }
-`;
-
-const miniGalleryQuery = `
-  *[_type == "miniGallery"][0]{
-    _id,
-    images[] {
-      _key,
-      asset->{
-        _id,
-        url,
-        metadata { dimensions }
-      }
-    }
-  }
-`;
-
-const areaHighlightQuery = `
-  *[_type == "areaHighlight"][0]{
-    _id,
-    images[] {
-      altText,
-      image {
-        asset->{
-          _id,
-          url,
-          metadata { dimensions }
-        }
-      }
-    }
-  }
-`;
-
-export async function getAreaHighlights() {
-  return sanityClient.fetch<AreaHighlight | null>(
-    areaHighlightQuery,
-    {},
-    { next: { revalidate: 300 } },
-  );
-}
-
 export async function getGallery() {
   return sanityClient.fetch<Gallery | null>(
     galleryQuery,
@@ -231,58 +115,35 @@ export async function getGallery() {
   );
 }
 
-export async function getHero() {
-  return sanityClient.fetch<Hero | null>(
-    heroQuery,
-    {},
-    { next: { revalidate: 300 } },
-  );
-}
-
-export async function getHomeSections() {
-  return sanityClient.fetch<HomeSection[]>(
-    homeSectionsQuery,
-    {},
-    { next: { revalidate: 300 } },
-  );
-}
-
-export async function getMiniGallery() {
-  return sanityClient.fetch<MiniGallery | null>(
-    miniGalleryQuery,
-    {},
-    { next: { revalidate: 300 } },
-  );
-}
-
+// Block notes are owner-only, so they are not part of the projection.
 const pricingConfigQuery = `
-  *[_type == "pricingConfig"][0]{
-    _id,
-    baseRanges[] {
-      _key,
-      label,
-      startDate,
-      endDate,
-      pricePerDay,
-      promotions[] {
-        _key,
-        label,
-        startDate,
-        endDate,
-        type,
-        value
-      }
-    },
-perks
+  *[_id == "pricingConfig"][0]{
+    "periods": coalesce(periods[defined(startDate) && defined(endDate) && defined(pricePerNight)]{
+      _key, label, startDate, endDate, pricePerNight,
+      "priority": coalesce(priority, 1),
+      "isPromotion": coalesce(isPromotion, false)
+    }, []),
+    "blocks": coalesce(blocks[defined(startDate) && defined(endDate)]{ _key, startDate, endDate }, []),
+    settings
   }
 `;
 
-export async function getPricingConfig() {
-  return sanityClient.fetch<PricingConfig | null>(
+type PricingConfigResult = Omit<PricingConfig, "settings"> & {
+  settings?: Partial<BookingSettings> | null;
+};
+
+export async function getPricingConfig(): Promise<PricingConfig | null> {
+  const result = await sanityClient.fetch<PricingConfigResult | null>(
     pricingConfigQuery,
     {},
-    { next: { revalidate: 300 } },
+    { next: { revalidate: 300, tags: ["pricing"] } },
   );
+  if (!result) return null;
+  return {
+    periods: result.periods,
+    blocks: result.blocks,
+    settings: { ...DEFAULT_BOOKING_SETTINGS, ...result.settings },
+  };
 }
 
 const mediaImageProjection = `{
@@ -407,6 +268,71 @@ const locationPageQuery = `
 export async function getLocationPage() {
   return sanityClient.fetch<LocationPage | null>(
     locationPageQuery,
+    {},
+    { next: { revalidate: 300 } },
+  );
+}
+
+export type HomeImage = {
+  altText: string;
+  image: MediaImage["image"] & {
+    hotspot?: { x: number; y: number } | null;
+  };
+};
+
+export type HomePage = {
+  heroDesktopPoster?: HomeImage | null;
+  heroMobile?: HomeImage | null;
+  heroVideoUrl?: string | null;
+  heroVideoLightUrl?: string | null;
+  verandas?: HomeImage | null;
+  villa?: HomeImage | null;
+  garden?: HomeImage | null;
+  beaches?: HomeImage | null;
+  location?: HomeImage | null;
+  tiles?: {
+    outdoorKitchen?: HomeImage | null;
+    sportsCourt?: HomeImage | null;
+    bedrooms?: HomeImage | null;
+    relaxationArea?: HomeImage | null;
+  } | null;
+  gallery?: Array<HomeImage & { _key: string }> | null;
+  hostPhoto?: HomeImage | null;
+};
+
+const homeImage = `{
+  altText,
+  image {
+    hotspot,
+    asset->{ _id, url, metadata { dimensions } }
+  }
+}`;
+
+const homePageQuery = `
+  *[_id == "homePage"][0]{
+    heroDesktopPoster ${homeImage},
+    heroMobile ${homeImage},
+    "heroVideoUrl": heroVideo.asset->url,
+    "heroVideoLightUrl": heroVideoLight.asset->url,
+    verandas ${homeImage},
+    villa ${homeImage},
+    garden ${homeImage},
+    beaches ${homeImage},
+    location ${homeImage},
+    tiles {
+      outdoorKitchen ${homeImage},
+      sportsCourt ${homeImage},
+      bedrooms ${homeImage},
+      relaxationArea ${homeImage}
+    },
+    gallery[defined(image.asset)]{ _key, ...${homeImage} },
+    hostPhoto ${homeImage}
+  }
+`;
+
+export async function getHomePage() {
+  return sanityClient.fetch<HomePage | null>(
+    homePageQuery,
     {},
     { next: { revalidate: 300 } },
   );

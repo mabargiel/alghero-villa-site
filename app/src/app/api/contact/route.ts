@@ -1,10 +1,23 @@
+import { revalidateTag } from "next/cache";
 import { Resend } from "resend";
-import ConfirmationEmail from "@/emails/ConfirmationEmail";
-import OwnerNotificationEmail from "@/emails/OwnerNotificationEmail";
-import { calculatePriceBreakdown } from "@/lib/pricing";
-import { getPricingConfig } from "@/lib/sanity/queries";
+import {
+  OWNER_LOCALE,
+  buildGuestEmail,
+  buildOwnerEmail,
+} from "@/emails/inquiryEmails";
+import { AVAILABILITY_TAG, getAvailability } from "@/lib/availability";
+import { findStayProblem, villaToday } from "@/lib/availability/ranges";
+import {
+  findContactProblems,
+  findPartyProblem,
+  partySize,
+} from "@/lib/inquiry";
 import { sendLeadEvent } from "@/lib/meta/conversions-api";
-import { isValidEmail } from "@/lib/validation";
+import { priceStay } from "@/lib/pricing";
+import { getClientIp, isRateLimited } from "@/lib/rateLimit";
+import { getPricingConfig } from "@/lib/sanity/queries";
+import { loadTranslator } from "@/lib/serverTranslator";
+import { parseInquiry, type InquiryRequest } from "./parseInquiry";
 
 export const runtime = "nodejs";
 
@@ -17,232 +30,121 @@ const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://montecalvia.com"
 ).replace(/\/$/, "");
 
-const SUPPORTED_LOCALES = new Set(["en", "it", "pl", "es", "fr", "de"]);
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-const rateLimitWindowMs = 10 * 60 * 1000;
-const rateLimitMax = 5;
-const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
-
-function getClientIp(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  return "unknown";
+function error(status: number, message: string, code?: string) {
+  return Response.json({ message, ...(code ? { code } : {}) }, { status });
 }
 
-function isRateLimited(ip: string) {
-  const now = Date.now();
-  const entry = rateLimitStore.get(ip);
-  if (!entry || entry.resetAt < now) {
-    rateLimitStore.set(ip, { count: 1, resetAt: now + rateLimitWindowMs });
-    return false;
-  }
-  if (entry.count >= rateLimitMax) {
-    return true;
-  }
-  entry.count += 1;
-  rateLimitStore.set(ip, entry);
-  return false;
-}
-
-async function loadTranslations(locale: string) {
-  const safeLocale = SUPPORTED_LOCALES.has(locale) ? locale : "en";
-  const messages = (await import(`../../../../messages/${safeLocale}.json`))
-    .default;
-  return {
-    confirmationEmail: messages.confirmationEmail,
-    ownerEmail: messages.ownerEmail,
-  };
-}
-
-function formatDateForEmail(isoDate: string, locale: string): string {
-  const date = new Date(isoDate);
-  return date.toLocaleDateString(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+/** Mirrors the browser-side Lead event (same eventId for dedup). Fire-and-forget. */
+function trackLead(request: Request, inquiry: InquiryRequest, total: number) {
+  const { tracking } = inquiry;
+  if (!tracking.consent || !tracking.eventId) return;
+  const ip = getClientIp(request);
+  void sendLeadEvent({
+    eventId: tracking.eventId,
+    email: inquiry.email,
+    phone: inquiry.phone,
+    firstName: inquiry.firstName,
+    fbp: tracking.fbp,
+    fbc: tracking.fbc,
+    clientIp: ip === "unknown" ? undefined : ip,
+    userAgent: request.headers.get("user-agent") || undefined,
+    sourceUrl: request.headers.get("referer") || `${siteUrl}/contact`,
+    customData: {
+      currency: "EUR",
+      value: total,
+      num_guests: partySize(inquiry.party),
+      arrive_date: inquiry.arrival,
+      leave_date: inquiry.departure,
+    },
+  }).catch((err) => console.error("[meta-capi] unexpected error", err));
 }
 
 export async function POST(request: Request) {
-  const ip = getClientIp(request);
-  if (isRateLimited(ip)) {
-    return Response.json(
-      { message: "Too many attempts. Please try again later." },
-      { status: 429 },
-    );
-  }
-
   const body = await request.json().catch(() => ({}));
-  const firstName = String(body.firstName || "").trim();
-  const email = String(body.email || "").trim();
-  const phone = String(body.phone || "").trim();
-  const website = String(body.website || "").trim();
-  const message = String(body.message || "").trim();
-  const arriveDate = String(body.arriveDate || "").trim();
-  const leaveDate = String(body.leaveDate || "").trim();
-  const guests = Number(body.guests) || 0;
-  const locale = String(body.locale || "en").trim();
-  const eventId = typeof body.eventId === "string" ? body.eventId : "";
-  const consent = body.consent === true;
-  const fbp = typeof body.fbp === "string" ? body.fbp : undefined;
-  const fbc = typeof body.fbc === "string" ? body.fbc : undefined;
+  const inquiry = parseInquiry(body);
+  const { arrival, departure, party } = inquiry;
+  const t = await loadTranslator(inquiry.locale);
 
-  if (website) {
-    return Response.json(
-      { message: "Spam detected. Please try again later." },
-      { status: 400 },
-    );
+  if (await isRateLimited(request, "booking-request")) {
+    return error(429, t("contact.errorTooMany"));
   }
-
-  if (!firstName || !email || !arriveDate || !leaveDate) {
-    return Response.json(
-      { message: "Please fill in all required fields." },
-      { status: 400 },
-    );
+  if (inquiry.honeypot) return error(400, t("contact.errorGeneric"));
+  if (findContactProblems(inquiry).length > 0) {
+    return error(400, t("contact.errorRequired"));
   }
-
-  if (!isValidEmail(email)) {
-    return Response.json(
-      { message: "Please enter a valid email address." },
-      { status: 400 },
-    );
-  }
-
-  if (guests < 1) {
-    return Response.json(
-      { message: "Please specify the number of guests." },
-      { status: 400 },
-    );
-  }
-
-  const arrive = new Date(arriveDate);
-  const leave = new Date(leaveDate);
+  const today = villaToday();
   if (
-    Number.isNaN(arrive.getTime()) ||
-    Number.isNaN(leave.getTime()) ||
-    arrive >= leave
+    !ISO_DATE_RE.test(arrival) ||
+    !ISO_DATE_RE.test(departure) ||
+    arrival < today
   ) {
-    return Response.json(
-      { message: "Arrival date must be before departure date." },
-      { status: 400 },
+    return error(400, t("contact.errorDates"));
+  }
+
+  const config = await getPricingConfig();
+  if (!config) return error(500, t("contact.errorGeneric"));
+  const { settings } = config;
+  if (findPartyProblem(party, settings)) {
+    return error(400, t("contact.errorParty", { max: settings.maxPeople }));
+  }
+
+  // Fresh feed read, bypassing the 10-minute cache: the last line of defence
+  // against a portal booking made while the guest was filling in the form.
+  const availability = await getAvailability({ fresh: true, config });
+  const stayProblem = findStayProblem(
+    arrival,
+    departure,
+    config,
+    availability.busy,
+    today,
+  );
+  if (stayProblem === "minNights") {
+    return error(
+      400,
+      t("pricing.minNightsWarning", { count: settings.minNights }),
     );
   }
+  const stay = priceStay(
+    arrival,
+    departure,
+    config.periods,
+    settings.cleaningFee,
+  );
+  if (stayProblem === "unavailable" && stay) {
+    // Priced nights that are no longer free: someone booked them meanwhile.
+    // Expire the cached feed so the guest's calendar refetch shows them.
+    revalidateTag(AVAILABILITY_TAG, { expire: 0 });
+    return error(409, t("pricing.datesTaken"), "dates_unavailable");
+  }
+  if (stayProblem || !stay) return error(400, t("contact.errorDates"));
 
   if (!resendApiKey || !contactToEmail) {
-    return Response.json(
-      {
-        message:
-          "Email configuration missing. Please contact the administrator.",
-      },
-      { status: 500 },
-    );
+    return error(500, t("contact.errorGeneric"));
   }
 
-  const safeLocale = SUPPORTED_LOCALES.has(locale) ? locale : "en";
-  const [visitorTranslations, ownerTranslations, pricingConfig] =
-    await Promise.all([
-      loadTranslations(safeLocale),
-      loadTranslations("pl"),
-      getPricingConfig(),
-    ]);
-  const arriveDateForOwner = formatDateForEmail(arriveDate, "pl");
-  const leaveDateForOwner = formatDateForEmail(leaveDate, "pl");
-
-  const breakdown = pricingConfig
-    ? calculatePriceBreakdown(
-        pricingConfig,
-        new Date(arriveDate),
-        new Date(leaveDate),
-      )
-    : null;
-  const estimatedPrice = breakdown
-    ? {
-        totalPrice: breakdown.totalPrice,
-        totalNights: breakdown.totalNights,
-        arriveDate: formatDateForEmail(arriveDate, safeLocale),
-        leaveDate: formatDateForEmail(leaveDate, safeLocale),
-      }
-    : undefined;
-
+  const tOwner = await loadTranslator(OWNER_LOCALE);
+  const emailInput = { inquiry, stay, siteUrl };
   const resend = new Resend(resendApiKey);
-
-  const [ownerResult, confirmationResult] = await Promise.all([
+  const [ownerResult, guestResult] = await Promise.all([
     resend.emails.send({
       from: contactFromEmail,
       to: contactToEmail,
-      replyTo: email,
-      subject: ownerTranslations.ownerEmail.subject.replace(
-        "{firstName}",
-        firstName,
-      ),
-      react: OwnerNotificationEmail({
-        firstName,
-        email,
-        phone: phone || "—",
-        arriveDate: arriveDateForOwner,
-        leaveDate: leaveDateForOwner,
-        guests,
-        message: message || "—",
-        translations: ownerTranslations.ownerEmail,
-        siteUrl,
-        estimatedPrice: breakdown
-          ? {
-              totalPrice: breakdown.totalPrice,
-              totalNights: breakdown.totalNights,
-              arriveDate: arriveDateForOwner,
-              leaveDate: leaveDateForOwner,
-            }
-          : undefined,
-      }),
+      replyTo: inquiry.email,
+      ...buildOwnerEmail(tOwner, emailInput, availability.verified),
     }),
     resend.emails.send({
       from: contactFromEmail,
-      to: email,
-      subject: visitorTranslations.confirmationEmail.subject,
-      react: ConfirmationEmail({
-        firstName,
-        translations: visitorTranslations.confirmationEmail,
-        siteUrl,
-        estimatedPrice,
-      }),
+      to: inquiry.email,
+      replyTo: contactToEmail,
+      ...buildGuestEmail(t, emailInput),
     }),
   ]);
-
-  if (ownerResult.error || confirmationResult.error) {
-    return Response.json(
-      { message: "Email delivery failed. Please try again later." },
-      { status: 502 },
-    );
+  if (ownerResult.error || guestResult.error) {
+    return error(502, t("contact.errorGeneric"));
   }
 
-  // Fire the Meta Conversions API Lead event mirroring the browser-side fbq
-  // call. Same eventId so Meta dedupes. Fire-and-forget — failures are
-  // logged but never block the user-facing form response.
-  if (consent && eventId) {
-    const referer = request.headers.get("referer");
-    const sourceUrl = referer || `${siteUrl}/contact`;
-    const userAgent = request.headers.get("user-agent") || undefined;
-    void sendLeadEvent({
-      eventId,
-      email,
-      phone: phone || undefined,
-      firstName: firstName || undefined,
-      fbp,
-      fbc,
-      clientIp: ip !== "unknown" ? ip : undefined,
-      userAgent,
-      sourceUrl,
-      customData: {
-        currency: "EUR",
-        value: breakdown?.totalPrice ?? 0,
-        num_guests: guests,
-        arrive_date: arriveDate,
-        leave_date: leaveDate,
-      },
-    }).catch((err) => console.error("[meta-capi] unexpected error", err));
-  }
-
+  trackLead(request, inquiry, stay.total);
   return Response.json({ ok: true });
 }

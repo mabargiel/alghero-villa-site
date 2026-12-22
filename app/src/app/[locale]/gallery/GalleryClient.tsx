@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLightbox } from "@/hooks/useLightbox";
 type GalleryImageView = {
   key: string;
   altText: string;
@@ -13,69 +13,17 @@ type Props = Readonly<{
 }>;
 
 export default function GalleryClient({ images }: Props) {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [nextIndex, setNextIndex] = useState<number | null>(null);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-
-  const hasLightbox = activeIndex !== null;
-  const activeImage = useMemo(
-    () => (activeIndex === null ? null : images[activeIndex]),
-    [activeIndex, images],
-  );
-  const nextImage = useMemo(
-    () => (nextIndex === null ? null : images[nextIndex]),
-    [nextIndex, images],
-  );
-
-  function openLightbox(index: number) {
-    setActiveIndex(index);
-  }
-
-  function closeLightbox() {
-    setActiveIndex(null);
-    setNextIndex(null);
-    setIsTransitioning(false);
-  }
-
-  const showImage = useCallback(
-    (targetIndex: number) => {
-      if (targetIndex < 0 || targetIndex >= images.length || isTransitioning) {
-        return;
-      }
-      setNextIndex(targetIndex);
-      setIsTransitioning(true);
-      globalThis.setTimeout(() => {
-        setActiveIndex(targetIndex);
-        setNextIndex(null);
-        setIsTransitioning(false);
-      }, 220);
-    },
-    [images, isTransitioning],
-  );
-
-  const showNext = useCallback(() => {
-    if (activeIndex === null) return;
-    showImage((activeIndex + 1) % images.length);
-  }, [activeIndex, images, showImage]);
-
-  const showPrev = useCallback(() => {
-    if (activeIndex === null) return;
-    showImage((activeIndex - 1 + images.length) % images.length);
-  }, [activeIndex, images, showImage]);
-
-  useEffect(() => {
-    if (!hasLightbox) return;
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") closeLightbox();
-      if (event.key === "ArrowRight") showNext();
-      if (event.key === "ArrowLeft") showPrev();
-    }
-
-    globalThis.addEventListener("keydown", onKeyDown);
-    return () => globalThis.removeEventListener("keydown", onKeyDown);
-  }, [hasLightbox, activeIndex, showNext, showPrev]);
+  const {
+    activeImage,
+    nextImage,
+    isOpen,
+    isTransitioning,
+    open: openLightbox,
+    close: closeLightbox,
+    showNext,
+    showPrev,
+    swipeHandlers,
+  } = useLightbox(images);
 
   return (
     <>
@@ -115,7 +63,7 @@ export default function GalleryClient({ images }: Props) {
         })}
       </div>
 
-      {hasLightbox && activeImage && (
+      {isOpen && activeImage && (
         <dialog
           open
           className="fixed inset-0 z-50 border-none bg-transparent p-0 text-white"
@@ -124,17 +72,7 @@ export default function GalleryClient({ images }: Props) {
             type="button"
             className="absolute inset-0 cursor-default bg-black/90"
             onClick={closeLightbox}
-            onTouchStart={(event) => {
-              setTouchStartX(event.touches[0]?.clientX ?? null);
-            }}
-            onTouchEnd={(event) => {
-              if (touchStartX === null) return;
-              const touchEndX = event.changedTouches[0]?.clientX ?? touchStartX;
-              const deltaX = touchEndX - touchStartX;
-              if (deltaX > 50) showPrev();
-              if (deltaX < -50) showNext();
-              setTouchStartX(null);
-            }}
+            {...swipeHandlers}
             aria-label="Close lightbox"
           />
           <div className="pointer-events-none relative z-10 flex h-full w-full items-center justify-center px-4 py-10">

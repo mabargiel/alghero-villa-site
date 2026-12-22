@@ -33,9 +33,9 @@ export const priceText: React.CSSProperties = {
   marginBottom: "4px",
 };
 
-export const disclaimerText: React.CSSProperties = {
-  fontSize: "12px",
-  color: "#8A8478",
-  fontStyle: "italic",
-  marginBottom: "4px",
+export const heading: React.CSSProperties = {
+  fontSize: "20px",
+  fontWeight: 600,
+  color: "#2C2825",
+  marginBottom: "12px",
 };

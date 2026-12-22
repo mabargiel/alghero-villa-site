@@ -1,6 +1,7 @@
 import SubpageHeader from "@/components/SubpageHeader";
 
 type LegalSection = {
+  id?: string;
   title: string;
   body: string;
 };
@@ -28,7 +29,11 @@ export default function LegalPageLayout({
       <div className="mx-auto max-w-3xl px-6 pt-10">
         <div className="space-y-8">
           {sections.map((section) => (
-            <section key={section.title}>
+            <section
+              key={section.title}
+              id={section.id}
+              className={section.id ? "scroll-mt-28" : undefined}
+            >
               <h2 className="mb-2 text-lg font-semibold text-[var(--foreground)]">
                 {section.title}
               </h2>

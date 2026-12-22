@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import Reveal from "@/components/Reveal";
@@ -38,6 +38,50 @@ function getFirstImage(
   return set?.images?.[0];
 }
 
+const SECTION_CLASS = "mx-auto max-w-6xl px-6 pt-16 pb-10";
+const DENSE_GRID =
+  "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4";
+const WIDE_GRID = "grid grid-cols-1 gap-5 md:grid-cols-2";
+
+function CategorySection({
+  id,
+  title,
+  intro,
+  children,
+}: Readonly<{
+  id: string;
+  title: string;
+  intro: string;
+  children: ReactNode;
+}>) {
+  return (
+    <section id={id} className={SECTION_CLASS}>
+      <Reveal anchorId={id}>
+        <h2 className="text-3xl font-semibold md:text-4xl">{title}</h2>
+        <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--muted)]">
+          {intro}
+        </p>
+      </Reveal>
+      {children}
+    </section>
+  );
+}
+
+function SubgroupHeading({
+  first,
+  children,
+}: Readonly<{ first?: boolean; children: ReactNode }>) {
+  return (
+    <Reveal>
+      <h3
+        className={`${first ? "mt-10" : "mt-12"} mb-5 text-lg font-medium tracking-wide text-[var(--foreground)]/60 uppercase`}
+      >
+        {children}
+      </h3>
+    </Reveal>
+  );
+}
+
 export default function LocationPageClient({
   imagesByCategory,
 }: LocationPageClientProps) {
@@ -52,6 +96,31 @@ export default function LocationPageClient({
     setSheetImage(image);
   }, []);
   const closeSheet = useCallback(() => setSheetItem(null), []);
+
+  function renderGrid(
+    category: string,
+    items: LocationItem[],
+    className: string,
+  ) {
+    if (items.length === 0) return null;
+    return (
+      <Reveal>
+        <div className={className}>
+          {items.map((item) => {
+            const image = getFirstImage(imagesByCategory[category], item.id);
+            return (
+              <LocationCard
+                key={item.id}
+                item={item}
+                image={image}
+                onTap={() => openSheet(item, image)}
+              />
+            );
+          })}
+        </div>
+      </Reveal>
+    );
+  }
 
   const navItems = [
     { id: SECTION_IDS.beaches, label: t("sectionBeaches") },
@@ -93,100 +162,43 @@ export default function LocationPageClient({
         hideUntilPastId="location-horizontal-nav"
       />
 
-      <section
+      <CategorySection
         id={SECTION_IDS.beaches}
-        className="mx-auto max-w-6xl px-6 pt-16 pb-10"
+        title={t("sectionBeaches")}
+        intro={t("beachesIntro")}
       >
-        <Reveal anchorId={SECTION_IDS.beaches}>
-          <h2 className="text-3xl font-semibold md:text-4xl">
-            {t("sectionBeaches")}
-          </h2>
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--muted)]">
-            {t("beachesIntro")}
-          </p>
-        </Reveal>
-
-        <Reveal>
-          <h3 className="mt-10 mb-5 text-lg font-medium tracking-wide text-[var(--foreground)]/60 uppercase">
-            {t("subgroupAlghero")}
-          </h3>
-        </Reveal>
+        <SubgroupHeading first>{t("subgroupAlghero")}</SubgroupHeading>
 
         {/* Featured cards interspersed with regular card grids */}
-        {algheroFeatured.map((feat, i) => {
-          const chunk = algheroRegular.slice(
-            i * regularPerChunk,
-            (i + 1) * regularPerChunk,
-          );
-          return (
-            <div key={feat.id}>
-              <Reveal>
-                <div className={i === 0 ? "mb-6" : "my-6"}>
-                  <FeaturedLocationCard
-                    item={feat}
-                    image={getFirstImage(imagesByCategory.beaches, feat.id)}
-                  />
-                </div>
-              </Reveal>
-              {chunk.length > 0 && (
-                <Reveal>
-                  <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-                    {chunk.map((beach) => (
-                      <LocationCard
-                        key={beach.id}
-                        item={beach}
-                        image={getFirstImage(
-                          imagesByCategory.beaches,
-                          beach.id,
-                        )}
-                        onTap={() =>
-                          openSheet(
-                            beach,
-                            getFirstImage(imagesByCategory.beaches, beach.id),
-                          )
-                        }
-                      />
-                    ))}
-                  </div>
-                </Reveal>
-              )}
-            </div>
-          );
-        })}
+        {algheroFeatured.map((feat, i) => (
+          <div key={feat.id}>
+            <Reveal>
+              <div className={i === 0 ? "mb-6" : "my-6"}>
+                <FeaturedLocationCard
+                  item={feat}
+                  image={getFirstImage(imagesByCategory.beaches, feat.id)}
+                />
+              </div>
+            </Reveal>
+            {renderGrid(
+              "beaches",
+              algheroRegular.slice(
+                i * regularPerChunk,
+                (i + 1) * regularPerChunk,
+              ),
+              DENSE_GRID,
+            )}
+          </div>
+        ))}
 
         {southBeaches.length > 0 && (
           <>
-            <Reveal>
-              <h3 className="mt-12 mb-5 text-lg font-medium tracking-wide text-[var(--foreground)]/60 uppercase">
-                {t("subgroupSouth")}
-              </h3>
-            </Reveal>
-            <Reveal>
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-                {southBeaches.map((beach) => (
-                  <LocationCard
-                    key={beach.id}
-                    item={beach}
-                    image={getFirstImage(imagesByCategory.beaches, beach.id)}
-                    onTap={() =>
-                      openSheet(
-                        beach,
-                        getFirstImage(imagesByCategory.beaches, beach.id),
-                      )
-                    }
-                  />
-                ))}
-              </div>
-            </Reveal>
+            <SubgroupHeading>{t("subgroupSouth")}</SubgroupHeading>
+            {renderGrid("beaches", southBeaches, DENSE_GRID)}
           </>
         )}
 
-        <Reveal>
-          <h3 className="mt-12 mb-5 text-lg font-medium tracking-wide text-[var(--foreground)]/60 uppercase">
-            {t("subgroupNearby")}
-          </h3>
-        </Reveal>
-
+        <SubgroupHeading>{t("subgroupNearby")}</SubgroupHeading>
         {nearbyFeatured.map((feat) => (
           <Reveal key={feat.id}>
             <div className="mb-6">
@@ -197,103 +209,34 @@ export default function LocationPageClient({
             </div>
           </Reveal>
         ))}
+        {renderGrid("beaches", nearbyRegular, DENSE_GRID)}
+      </CategorySection>
 
-        {nearbyRegular.length > 0 && (
-          <Reveal>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {nearbyRegular.map((beach) => (
-                <LocationCard
-                  key={beach.id}
-                  item={beach}
-                  image={getFirstImage(imagesByCategory.beaches, beach.id)}
-                  onTap={() =>
-                    openSheet(
-                      beach,
-                      getFirstImage(imagesByCategory.beaches, beach.id),
-                    )
-                  }
-                />
-              ))}
-            </div>
-          </Reveal>
-        )}
-      </section>
-
-      <section
+      <CategorySection
         id={SECTION_IDS.towns}
-        className="mx-auto max-w-6xl px-6 pt-16 pb-10"
+        title={t("sectionTowns")}
+        intro={t("townsIntro")}
       >
-        <Reveal anchorId={SECTION_IDS.towns}>
-          <h2 className="text-3xl font-semibold md:text-4xl">
-            {t("sectionTowns")}
-          </h2>
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--muted)]">
-            {t("townsIntro")}
-          </p>
-        </Reveal>
-        <Reveal>
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {towns.map((town) => (
-              <LocationCard
-                key={town.id}
-                item={town}
-                image={getFirstImage(imagesByCategory.towns, town.id)}
-                onTap={() =>
-                  openSheet(
-                    town,
-                    getFirstImage(imagesByCategory.towns, town.id),
-                  )
-                }
-              />
-            ))}
-          </div>
-        </Reveal>
-      </section>
+        {renderGrid("towns", towns, `mt-8 ${WIDE_GRID}`)}
+      </CategorySection>
 
-      <section
+      <CategorySection
         id={SECTION_IDS.archaeology}
-        className="mx-auto max-w-6xl px-6 pt-16 pb-10"
+        title={t("sectionArchaeology")}
+        intro={t("archaeologyIntro")}
       >
-        <Reveal anchorId={SECTION_IDS.archaeology}>
-          <h2 className="text-3xl font-semibold md:text-4xl">
-            {t("sectionArchaeology")}
-          </h2>
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--muted)]">
-            {t("archaeologyIntro")}
-          </p>
-        </Reveal>
-        <Reveal>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-            {archaeology.map((item) => (
-              <LocationCard
-                key={item.id}
-                item={item}
-                image={getFirstImage(imagesByCategory.archaeology, item.id)}
-                onTap={() =>
-                  openSheet(
-                    item,
-                    getFirstImage(imagesByCategory.archaeology, item.id),
-                  )
-                }
-              />
-            ))}
-          </div>
-        </Reveal>
-      </section>
+        {renderGrid(
+          "archaeology",
+          archaeology,
+          "mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4",
+        )}
+      </CategorySection>
 
-      <section
+      <CategorySection
         id={SECTION_IDS.nature}
-        className="mx-auto max-w-6xl px-6 pt-16 pb-10"
+        title={t("sectionNature")}
+        intro={t("natureIntro")}
       >
-        <Reveal anchorId={SECTION_IDS.nature}>
-          <h2 className="text-3xl font-semibold md:text-4xl">
-            {t("sectionNature")}
-          </h2>
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--muted)]">
-            {t("natureIntro")}
-          </p>
-        </Reveal>
-
         {natureFeatured && (
           <Reveal>
             <div className="mt-8 mb-6">
@@ -307,92 +250,26 @@ export default function LocationPageClient({
             </div>
           </Reveal>
         )}
+        {renderGrid("nature", natureRegular, DENSE_GRID)}
+      </CategorySection>
 
-        <Reveal>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {natureRegular.map((item) => (
-              <LocationCard
-                key={item.id}
-                item={item}
-                image={getFirstImage(imagesByCategory.nature, item.id)}
-                onTap={() =>
-                  openSheet(
-                    item,
-                    getFirstImage(imagesByCategory.nature, item.id),
-                  )
-                }
-              />
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
-      <section
+      <CategorySection
         id={SECTION_IDS.dayTrips}
-        className="mx-auto max-w-6xl px-6 pt-16 pb-10"
+        title={t("sectionDayTrips")}
+        intro={t("dayTripsIntro")}
       >
-        <Reveal anchorId={SECTION_IDS.dayTrips}>
-          <h2 className="text-3xl font-semibold md:text-4xl">
-            {t("sectionDayTrips")}
-          </h2>
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--muted)]">
-            {t("dayTripsIntro")}
-          </p>
-        </Reveal>
-        <Reveal>
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {dayTrips.map((item) => (
-              <LocationCard
-                key={item.id}
-                item={item}
-                image={getFirstImage(imagesByCategory.dayTrips, item.id)}
-                onTap={() =>
-                  openSheet(
-                    item,
-                    getFirstImage(imagesByCategory.dayTrips, item.id),
-                  )
-                }
-              />
-            ))}
-          </div>
-        </Reveal>
-      </section>
+        {renderGrid("dayTrips", dayTrips, `mt-8 ${WIDE_GRID}`)}
+      </CategorySection>
 
-      <section
+      <CategorySection
         id={SECTION_IDS.diving}
-        className="mx-auto max-w-6xl px-6 pt-16 pb-10"
+        title={t("sectionDiving")}
+        intro={t("divingIntro")}
       >
-        <Reveal anchorId={SECTION_IDS.diving}>
-          <h2 className="text-3xl font-semibold md:text-4xl">
-            {t("sectionDiving")}
-          </h2>
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--muted)]">
-            {t("divingIntro")}
-          </p>
-        </Reveal>
-        <Reveal>
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {diving.map((item) => (
-              <LocationCard
-                key={item.id}
-                item={item}
-                image={getFirstImage(imagesByCategory.diving, item.id)}
-                onTap={() =>
-                  openSheet(
-                    item,
-                    getFirstImage(imagesByCategory.diving, item.id),
-                  )
-                }
-              />
-            ))}
-          </div>
-        </Reveal>
-      </section>
+        {renderGrid("diving", diving, `mt-8 ${WIDE_GRID}`)}
+      </CategorySection>
 
-      <section
-        id={SECTION_IDS.map}
-        className="mx-auto max-w-6xl px-6 pt-16 pb-10"
-      >
+      <section id={SECTION_IDS.map} className={SECTION_CLASS}>
         <Reveal anchorId={SECTION_IDS.map}>
           <LocationMap />
         </Reveal>
