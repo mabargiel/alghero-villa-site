@@ -36,14 +36,16 @@ export default async function HomePage() {
 
   return (
     <main className="bg-white text-[var(--foreground)]">
-      <HeroSection
-        poster={resolveImage(home?.heroDesktopPoster)}
-        mobile={resolveImage(home?.heroMobile, "50% 0%")}
-        videoUrl={home?.heroVideoUrl}
-        videoUrlLight={home?.heroVideoLightUrl}
-      />
-
-      <HighlightsStrip />
+      {/* Hero and highlights fill the first screen together. */}
+      <div className="flex h-[100svh] min-h-[640px] flex-col">
+        <HeroSection
+          poster={resolveImage(home?.heroDesktopPoster)}
+          mobile={resolveImage(home?.heroMobile, "50% 0%")}
+          videoUrl={home?.heroVideoUrl}
+          videoUrlLight={home?.heroVideoLightUrl}
+        />
+        <HighlightsStrip />
+      </div>
 
       <SplitSection
         sectionEyebrow={t("spacesEyebrow")}

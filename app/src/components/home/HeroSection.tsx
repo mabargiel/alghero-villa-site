@@ -19,7 +19,7 @@ export default async function HeroSection({
   const t = await getTranslations("home");
 
   return (
-    <section className="relative isolate flex h-[100svh] max-h-[860px] min-h-[600px] w-full flex-col overflow-hidden bg-[var(--deep-olive)] md:h-[800px] md:max-h-none">
+    <section className="relative isolate flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-[var(--deep-olive)]">
       <HeroMedia
         poster={poster}
         mobile={mobile}
