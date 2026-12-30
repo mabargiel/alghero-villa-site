@@ -44,6 +44,8 @@ export default function LocationMap() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Azure Maps instance from dynamic import
   const mapInstanceRef = useRef<any>(null);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const available = Boolean(AZURE_KEY) && !failed;
 
   // Memoize translated drive time strings
   const driveTimeStrings = useRef<Record<string, string>>({});
@@ -124,6 +126,11 @@ export default function LocationMap() {
             popup.close();
           });
 
+          const resetTouch = () => {
+            touchState.set(loc.id, false);
+            popup.close();
+          };
+
           map.events.add("click", marker, () => {
             if (isTouch) {
               const shown = touchState.get(loc.id);
@@ -135,10 +142,7 @@ export default function LocationMap() {
                 });
                 popup.open(map);
                 touchState.set(loc.id, true);
-                setTimeout(() => {
-                  touchState.set(loc.id, false);
-                  popup.close();
-                }, 3000);
+                setTimeout(resetTouch, 3000);
                 return;
               }
               touchState.set(loc.id, false);
@@ -151,7 +155,10 @@ export default function LocationMap() {
       });
     }
 
-    initMap();
+    initMap().catch((error: unknown) => {
+      console.error("Map failed to load", error);
+      if (!cancelled) setFailed(true);
+    });
 
     return () => {
       cancelled = true;
@@ -167,16 +174,16 @@ export default function LocationMap() {
       <h2 className="text-4xl md:text-5xl">{t("mapTitle")}</h2>
 
       <div className="relative w-full overflow-hidden rounded-2xl shadow-md">
-        {!AZURE_KEY && (
+        {!available && (
           <div className="flex h-[400px] items-center justify-center bg-[var(--surface)] text-[var(--muted)]">
             Map unavailable
           </div>
         )}
         <div
           ref={containerRef}
-          className={`h-[400px] w-full md:h-[500px] lg:h-[600px] ${!AZURE_KEY ? "hidden" : ""}`}
+          className={`h-[400px] w-full md:h-[500px] lg:h-[600px] ${available ? "" : "hidden"}`}
         />
-        {AZURE_KEY && !loaded && (
+        {available && !loaded && (
           <div className="absolute inset-0 flex items-center justify-center bg-[var(--surface)]">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--muted)] border-t-[var(--accent-strong)]" />
           </div>

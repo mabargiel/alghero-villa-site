@@ -43,7 +43,7 @@ export default function PricingModal({
   const inquiry = useInquiry();
   const { config, busy, range, setRange, arrival, departure, party } = inquiry;
 
-  const [currentStage, setStage] = useState<Stage>("choose");
+  const [currentStage, setCurrentStage] = useState<Stage>("choose");
   const [closePrompt, setClosePrompt] = useState(false);
   const stage: Stage = inquiry.submitState === "sent" ? "sent" : currentStage;
 
@@ -80,7 +80,7 @@ export default function PricingModal({
     if (closePrompt) {
       setClosePrompt(false);
     } else if (stage === "choose-calendar") {
-      setStage("choose");
+      setCurrentStage("choose");
     } else {
       attemptClose();
     }
@@ -90,12 +90,12 @@ export default function PricingModal({
     if (consent === "granted") {
       window.fbq?.("track", "InitiateCheckout", { value: 0, currency: "EUR" });
     }
-    setStage("inquiry");
+    setCurrentStage("inquiry");
   }
 
   function chooseNewDates() {
     inquiry.chooseNewDates();
-    setStage("choose");
+    setCurrentStage("choose");
   }
 
   if (!config) return null;
@@ -124,7 +124,7 @@ export default function PricingModal({
               {prevStage && (
                 <button
                   type="button"
-                  onClick={() => setStage(prevStage)}
+                  onClick={() => setCurrentStage(prevStage)}
                   aria-label={t("back")}
                   className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
                 >
@@ -152,8 +152,8 @@ export default function PricingModal({
             {stage === "choose" && (
               <ChooseStage
                 inquiry={inquiry}
-                onOpenCalendar={() => setStage("choose-calendar")}
-                onAdvance={() => setStage("review")}
+                onOpenCalendar={() => setCurrentStage("choose-calendar")}
+                onAdvance={() => setCurrentStage("review")}
               />
             )}
             {stage === "choose-calendar" && (
@@ -162,7 +162,7 @@ export default function PricingModal({
                 busy={busy}
                 range={range}
                 onRangeChange={setRange}
-                onConfirm={() => setStage("choose")}
+                onConfirm={() => setCurrentStage("choose")}
               />
             )}
             {stage === "review" && stay && arrival && departure && (
