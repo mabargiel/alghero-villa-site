@@ -1,10 +1,9 @@
 "use client";
 
 import type { SVGProps } from "react";
-import { siFacebook, siInstagram, siGooglemaps } from "simple-icons";
+import { siInstagram, siGooglemaps } from "simple-icons";
 
 const iconMap = {
-  facebook: siFacebook,
   instagram: siInstagram,
   googlemaps: siGooglemaps,
 };

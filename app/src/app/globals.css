@@ -5,7 +5,7 @@
   --nav-height: 56px;
   --background: #f4f1eb;
   --foreground: #2c2825;
-  --muted: #8a8478;
+  --muted: #5a5449; /* AA on every light surface, incl. --surface-strong */
   --surface: #e8e2d6;
   --surface-strong: #d5ccbe;
   --brand: #2d5a4a;
@@ -13,7 +13,9 @@
   --accent-strong: #0d3326;
   --deep-olive: #1a2420;
   --accent-warm: #d2b27a;
-  --accent-sky: #1b7fa3;
+  --star: #b7791f;
+  --field-border: #8a8478; /* 3:1 on white, the minimum for form controls */
+  --accent-sky: #125a75;
 
   /* Derived — auto-update when base colors change */
   --accent-warm-hover: color-mix(in srgb, var(--accent-warm) 80%, #000);
@@ -24,12 +26,13 @@
   --shadow-brand-strong: color-mix(in srgb, var(--brand) 50%, transparent);
 
   /* Navbar — always light (all pages have dark header area) */
-  --nav-text: rgb(255 255 255 / 90%);
-  --nav-text-muted: rgb(255 255 255 / 65%);
+  --nav-text: white;
   --nav-text-hover: white;
   --nav-active: white;
   --nav-logo-bg: #fff;
   --nav-logo-shadow: drop-shadow(0 2px 12px rgb(0 0 0 / 70%));
+  --hero-logo-shadow: drop-shadow(0 1px 3px rgb(0 0 0 / 65%))
+    drop-shadow(0 6px 28px rgb(0 0 0 / 55%));
   --nav-border: rgb(255 255 255 / 40%);
   --nav-hamburger: white;
   --nav-mobile-bg: rgb(26 36 32 / 95%);
@@ -98,21 +101,126 @@ button,
   outline-offset: 3px;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-lato), Arial, Helvetica, sans-serif;
-  letter-spacing: 0.005em;
+/* In the base layer so utilities (e.g. font-sans on small UI headings) win. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-cormorant), Georgia, serif;
+    font-weight: 500;
+    font-style: italic;
+    letter-spacing: 0.005em;
+  }
 }
 
 .hero-text-shadow {
   text-shadow:
-    0 2px 8px rgb(0 0 0 / 60%),
-    0 4px 16px rgb(0 0 0 / 40%),
-    0 8px 40px rgb(0 0 0 / 30%);
-  -webkit-text-stroke: 0.5px rgb(255 255 255 / 30%);
-  paint-order: stroke fill;
+    0 0 2px rgb(0 0 0 / 70%),
+    0 1px 6px rgb(0 0 0 / 65%),
+    0 2px 18px rgb(0 0 0 / 50%);
+}
+
+/* The photos keep their full brightness: only the areas right behind the text
+   and the menu are shaded, fading out before the edges. */
+.hero-text-scrim {
+  background:
+    radial-gradient(
+      ellipse 95% 36% at 50% 36%,
+      rgb(12 20 17 / 54%) 0%,
+      rgb(12 20 17 / 50%) 45%,
+      rgb(12 20 17 / 34%) 66%,
+      rgb(12 20 17 / 14%) 84%,
+      rgb(12 20 17 / 4%) 94%,
+      rgb(12 20 17 / 0%) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgb(12 20 17 / 54%) 0,
+      rgb(12 20 17 / 50%) 3.5rem,
+      rgb(12 20 17 / 32%) 6rem,
+      rgb(12 20 17 / 13%) 8.5rem,
+      rgb(12 20 17 / 4%) 10.5rem,
+      rgb(12 20 17 / 0%) 13rem
+    ),
+    linear-gradient(
+      to top,
+      rgb(12 20 17 / 68%) 0,
+      rgb(12 20 17 / 52%) 8rem,
+      rgb(12 20 17 / 22%) 13rem,
+      rgb(12 20 17 / 0%) 19rem
+    );
+}
+
+@media (width >= 768px) {
+  .hero-text-scrim {
+    background:
+      radial-gradient(
+        ellipse 44% 50% at 50% 62%,
+        rgb(12 20 17 / 60%) 0%,
+        rgb(12 20 17 / 55%) 42%,
+        rgb(12 20 17 / 38%) 64%,
+        rgb(12 20 17 / 16%) 83%,
+        rgb(12 20 17 / 5%) 93%,
+        rgb(12 20 17 / 0%) 100%
+      ),
+      radial-gradient(
+        ellipse 16rem 10rem at 50% 100%,
+        rgb(12 20 17 / 48%) 0%,
+        rgb(12 20 17 / 38%) 50%,
+        rgb(12 20 17 / 12%) 82%,
+        rgb(12 20 17 / 0%) 100%
+      ),
+      linear-gradient(
+        to bottom,
+        rgb(12 20 17 / 54%) 0,
+        rgb(12 20 17 / 50%) 3.5rem,
+        rgb(12 20 17 / 32%) 6rem,
+        rgb(12 20 17 / 13%) 8.5rem,
+        rgb(12 20 17 / 4%) 10.5rem,
+        rgb(12 20 17 / 0%) 13rem
+      );
+  }
+}
+
+.hero-scroll-indicator {
+  animation: hero-scroll 2.2s ease-in-out infinite;
+}
+
+.hero-scroll-dot {
+  animation: hero-scroll-dot 2.2s ease-in-out infinite;
+}
+
+@keyframes hero-scroll {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.85;
+  }
+
+  50% {
+    transform: translateY(10px);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-scroll-dot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  50% {
+    transform: translateY(14px);
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-indicator,
+  .hero-scroll-dot {
+    animation: none;
+  }
 }
 
 .reveal {
@@ -129,143 +237,11 @@ h4 {
   transform: translateY(0);
 }
 
-.mini-gallery-item {
-  opacity: 0;
-  transform: translateY(10px) scale(0.98);
-  transition:
-    opacity 700ms ease,
-    transform 700ms ease;
-}
-
-.mini-gallery-item img {
-  transition: transform 0.35s ease;
-}
-
-.mini-gallery-item:hover img {
-  transform: scale(1.06);
-}
-
-.reveal-visible .mini-gallery-item {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.amenity-item {
-  opacity: 0;
-  transform: translateY(14px) scale(0.92);
-  transition:
-    opacity 600ms ease,
-    transform 600ms ease;
-}
-
-.reveal-visible .amenity-item {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.highlight-card-item {
-  opacity: 0;
-  transform: translateY(14px) scale(0.96);
-  transition:
-    opacity 600ms ease,
-    transform 600ms ease;
-}
-
-.reveal-visible .highlight-card-item {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.hero-motion {
-  background:
-    radial-gradient(circle at 20% 20%, rgb(45 90 74 / 18%), transparent 55%),
-    radial-gradient(circle at 80% 30%, rgb(232 226 214 / 55%), transparent 60%);
-  background-size: 140% 140%;
-  animation: hero-pan 18s ease-in-out infinite;
-  opacity: 0.25;
-}
-
-@keyframes hero-pan {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-
-  .hero-motion {
-    animation: none;
-  }
-}
-
-.hero-scroll-indicator {
-  animation: hero-scroll 2.2s ease-in-out infinite;
-}
-
-@keyframes hero-scroll {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.65;
-  }
-
-  50% {
-    transform: translateY(10px);
-    opacity: 1;
-  }
-}
-
-.hero-scroll-indicator span span {
-  animation: hero-scroll-dot 2.2s ease-in-out infinite;
-}
-
-@keyframes hero-scroll-dot {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.9;
-  }
-
-  50% {
-    transform: translateY(8px);
-    opacity: 0.4;
-  }
-}
-
-.hero-shell {
-  position: relative;
-}
-
-.hero-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #1a2420;
-  z-index: 30;
-  pointer-events: none;
-  animation: hero-shell-reveal 2400ms ease-out forwards;
-}
-
-@keyframes hero-shell-reveal {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
   }
 }
 
@@ -301,6 +277,11 @@ h4 {
   box-shadow: inset 0 -2px 0 var(--brand);
 }
 
+/* Promotion nights */
+.pricing-day-promotion > .pricing-day-btn {
+  box-shadow: inset 0 -3px 0 #fb923c;
+}
+
 /* Selected range: start & end */
 .pricing-day-range-start > .pricing-day-btn,
 .pricing-day-range-end > .pricing-day-btn,
@@ -320,28 +301,20 @@ h4 {
 
 /* stylelint-enable custom-property-pattern, no-descending-specificity */
 
-/* Legend swatches */
-.pricing-legend-0 {
-  background: #6aae88;
-}
-
-.pricing-legend-1 {
-  background: #c49a4a;
-}
-
-.pricing-legend-2 {
-  background: #b86e48;
-}
-
 /* ── Pricing modal ───────────────────────────────────── */
 
 .pricing-modal-backdrop::backdrop {
   background: rgb(0 0 0 / 50%);
-  animation: pricing-modal-fade-in 200ms ease-out;
 }
 
-.pricing-modal-content {
-  animation: pricing-modal-slide-up 250ms ease-out;
+@media (prefers-reduced-motion: no-preference) {
+  .pricing-modal-backdrop::backdrop {
+    animation: pricing-modal-fade-in 200ms ease-out;
+  }
+
+  .pricing-modal-content {
+    animation: pricing-modal-slide-up 250ms ease-out;
+  }
 }
 
 @keyframes pricing-modal-fade-in {

@@ -41,7 +41,7 @@ export default function VillaSubNav({
           {gi > 0 && (
             <div className="my-2 h-px w-6 bg-[var(--surface-strong)]" />
           )}
-          <span className="text-[10px] font-semibold tracking-[0.15em] text-[var(--muted)] uppercase opacity-60">
+          <span className="text-[10px] font-semibold tracking-[0.15em] text-[var(--muted)] uppercase">
             {group.label}
           </span>
           {group.items.map((item) => (

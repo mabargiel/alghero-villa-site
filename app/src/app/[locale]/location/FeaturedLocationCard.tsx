@@ -44,13 +44,11 @@ export default function FeaturedLocationCard({
 
         <div className="flex flex-col justify-center gap-3 p-6 md:w-1/2 md:p-8">
           {item.featured && (
-            <span className="text-sm font-semibold tracking-wide text-[var(--accent-warm)] uppercase">
+            <span className="text-sm font-semibold tracking-wide text-[var(--brand)] uppercase">
               {t(`loc_${item.id}_highlight`)}
             </span>
           )}
-          <h3 className="text-2xl font-semibold md:text-3xl">
-            {t(`loc_${item.id}_name`)}
-          </h3>
+          <h3 className="text-3xl md:text-4xl">{t(`loc_${item.id}_name`)}</h3>
           <span className="text-sm text-[var(--muted)]">
             🚗 {t("driveTime", { minutes: item.driveMinutes })}
           </span>

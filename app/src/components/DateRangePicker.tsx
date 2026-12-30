@@ -57,7 +57,7 @@ const BASE_CLASS_NAMES = {
   nav: "flex items-center justify-between gap-4 mb-4 px-1",
   weekdays: "grid grid-cols-7 mb-2",
   weekday:
-    "text-center text-[11px] font-semibold tracking-[0.12em] uppercase text-muted/60 py-1.5",
+    "text-center text-[11px] font-semibold tracking-[0.12em] uppercase text-muted py-1.5",
   month_grid: "w-full",
   week: "grid grid-cols-7",
   day: "relative p-0.5 text-center",

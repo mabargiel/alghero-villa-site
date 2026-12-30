@@ -8,21 +8,7 @@ import CtaSection from "@/components/CtaSection";
 import LucideIcon from "@/components/LucideIcon";
 import VillaSubNav from "./VillaSubNav";
 import RoomTilesGrid from "./RoomTilesGrid";
-
-const amenityTranslationKeys: Record<string, string> = {
-  wifi: "amenityWifi",
-  climate: "amenityClimate",
-  crib: "amenityCrib",
-  "extra-bed": "amenityExtraBed",
-  "twin-double": "amenityTwinDouble",
-  bathroom: "amenityBathroom",
-  lounger: "amenityLounger",
-  kitchen: "amenityKitchen",
-  parking: "amenityParking",
-  "ice-maker": "amenityIceMaker",
-  "car-rental": "amenityCarRental",
-  "garden-furniture": "amenityGardenFurniture",
-};
+import { AMENITY_TRANSLATION_KEYS } from "./amenities";
 
 type ImageData = {
   altText: string;
@@ -80,7 +66,7 @@ export default function VillaPageClient({
   ];
 
   function getAmenityLabel(key: string): string {
-    const translationKey = amenityTranslationKeys[key];
+    const translationKey = AMENITY_TRANSLATION_KEYS[key];
     return translationKey ? t(translationKey as Parameters<typeof t>[0]) : key;
   }
 
@@ -100,9 +86,7 @@ export default function VillaPageClient({
             <section id="salon" className="pt-12 pb-16">
               <div className="grid gap-10 md:grid-cols-[1fr_1fr]">
                 <div>
-                  <h2 className="text-2xl font-semibold md:text-3xl">
-                    {salon.title}
-                  </h2>
+                  <h2 className="text-3xl md:text-4xl">{salon.title}</h2>
                   <div className="mt-3 h-1 w-12 rounded-full bg-[var(--accent-warm)]" />
                   <p className="mt-2 text-lg font-normal text-[var(--brand)]">
                     {t("salonSubtitle")}
@@ -138,9 +122,7 @@ export default function VillaPageClient({
 
         {bedrooms.length > 0 && (
           <section id="bedrooms" className="pb-16">
-            <h2 className="text-2xl font-semibold md:text-3xl">
-              {t("bedroomsTitle")}
-            </h2>
+            <h2 className="text-3xl md:text-4xl">{t("bedroomsTitle")}</h2>
             <div className="mt-3 h-1 w-12 rounded-full bg-[var(--accent-warm)]" />
             <p className="mt-2 text-lg font-normal text-[var(--brand)]">
               {t("bedroomsSubtitle", { count: bedrooms.length })}
@@ -174,9 +156,7 @@ export default function VillaPageClient({
                   </div>
                 )}
                 <div className="order-1 md:order-none">
-                  <h2 className="text-2xl font-semibold md:text-3xl">
-                    {section.title}
-                  </h2>
+                  <h2 className="text-3xl md:text-4xl">{section.title}</h2>
                   <div className="mt-3 h-1 w-12 rounded-full bg-[var(--accent-warm)]" />
                   <p className="mt-2 text-lg font-normal text-[var(--brand)]">
                     {section.subtitle}
@@ -264,7 +244,7 @@ function SalonCarousel({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-80" />
       </div>
       {images.length > 1 && (
-        <div className="mt-3 flex justify-center gap-2">
+        <div className="mt-3 flex items-center justify-center gap-4">
           {images.map((img, i) => (
             <button
               key={img.url}
@@ -273,7 +253,7 @@ function SalonCarousel({
               className={`rounded-full transition-all duration-300 ${
                 i === active
                   ? "h-2.5 w-2.5 bg-[var(--accent-strong)]"
-                  : "h-2 w-2 bg-[var(--muted)] opacity-40 hover:opacity-70"
+                  : "h-2 w-2 bg-[var(--muted)] opacity-80 hover:opacity-100"
               }`}
             />
           ))}

@@ -13,8 +13,8 @@ const lato = Lato({
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin", "latin-ext"],
-  weight: ["300"],
-  style: ["normal"],
+  weight: ["500"],
+  style: ["italic"],
 });
 
 export default async function RootLayout({

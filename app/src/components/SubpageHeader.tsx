@@ -17,12 +17,10 @@ export default function SubpageHeader({
             {eyebrow}
           </p>
         )}
-        <h1 className="mt-1 text-4xl font-semibold text-white md:text-5xl">
-          {title}
-        </h1>
+        <h1 className="mt-1 text-5xl text-white md:text-6xl">{title}</h1>
         <div className="mt-3 h-0.5 w-12 rounded-full bg-[var(--accent-warm)]" />
         {description && (
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/60 md:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
             {description}
           </p>
         )}

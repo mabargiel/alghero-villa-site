@@ -29,7 +29,7 @@ export default function CookieBanner() {
         <div className="flex shrink-0 gap-2">
           <button
             onClick={() => setConsent("denied")}
-            className="rounded-md border border-white/20 px-4 py-2 text-sm text-[var(--foreground)] transition hover:border-white/40"
+            className="rounded-md border border-[var(--muted)] px-4 py-2 text-sm text-[var(--foreground)] transition hover:border-[var(--foreground)]"
           >
             {t("reject")}
           </button>

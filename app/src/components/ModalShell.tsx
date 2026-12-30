@@ -55,9 +55,7 @@ export default function ModalShell({
             <X className="h-5 w-5" />
           </button>
 
-          <h2 className="mb-6 text-xl font-semibold text-[var(--foreground)]">
-            {title}
-          </h2>
+          <h2 className="mb-6 text-2xl text-[var(--foreground)]">{title}</h2>
 
           {children}
         </div>
