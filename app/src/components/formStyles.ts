@@ -8,5 +8,5 @@ export const FIELD_CLASS =
 
 /** Error-aware border for a form field. */
 export function fieldBorder(invalid: boolean): string {
-  return invalid ? "border-rose-300" : "border-[var(--surface-strong)]";
+  return invalid ? "border-rose-600" : "border-[var(--field-border)]";
 }

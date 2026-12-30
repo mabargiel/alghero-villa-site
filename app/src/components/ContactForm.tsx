@@ -52,7 +52,7 @@ export default function ContactForm() {
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50">
           <Check className="h-10 w-10 text-emerald-600" aria-hidden="true" />
         </div>
-        <h2 className="text-2xl font-bold text-[var(--foreground)]">
+        <h2 className="text-3xl text-[var(--foreground)]">
           {t("successTitle")}
         </h2>
         <p className="text-[var(--muted)]">{t("successMessage")}</p>

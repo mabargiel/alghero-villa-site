@@ -28,6 +28,7 @@ export type MediaImage = {
       _id: string;
       url: string;
       metadata?: {
+        lqip?: string;
         dimensions?: {
           width: number;
           height: number;
@@ -281,7 +282,7 @@ export type HomeImage = {
 };
 
 export type HomePage = {
-  heroDesktopPoster?: HomeImage | null;
+  heroImages?: Array<HomeImage & { _key: string }> | null;
   heroMobile?: HomeImage | null;
   heroVideoUrl?: string | null;
   heroVideoLightUrl?: string | null;
@@ -304,13 +305,13 @@ const homeImage = `{
   altText,
   image {
     hotspot,
-    asset->{ _id, url, metadata { dimensions } }
+    asset->{ _id, url, metadata { dimensions, lqip } }
   }
 }`;
 
 const homePageQuery = `
   *[_id == "homePage"][0]{
-    heroDesktopPoster ${homeImage},
+    heroImages[defined(image.asset)]{ _key, ...${homeImage} },
     heroMobile ${homeImage},
     "heroVideoUrl": heroVideo.asset->url,
     "heroVideoLightUrl": heroVideoLight.asset->url,

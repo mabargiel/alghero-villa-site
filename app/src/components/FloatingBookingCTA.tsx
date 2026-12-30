@@ -42,7 +42,7 @@ export default function FloatingBookingCTA({
 
   return (
     <div
-      aria-hidden={!visible}
+      inert={!visible}
       className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 border-t border-[var(--surface-strong)]/60 bg-[var(--background)]/95 px-4 py-3 backdrop-blur transition-transform duration-300 ${
         visible ? "translate-y-0" : "translate-y-full"
       }`}

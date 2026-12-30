@@ -11,38 +11,74 @@ The home page SHALL render these sections in order: hero, highlights strip, vera
 - **WHEN** a visitor opens the home page
 - **THEN** no "Amenities", "Car available" or "Welcome to Villa Monte Calvia" content is rendered
 
-### Requirement: Hero media differs by device
-On viewports 768 px and wider, the hero SHALL be full width and 800 px tall, and SHALL show the hero video looping silently. The desktop poster image SHALL be visible until the video can play. On narrower viewports, the hero SHALL show only the portrait phone photo, cropped from the top. The video file SHALL NOT be downloaded on narrow viewports. When the visitor prefers reduced motion, the poster SHALL be shown instead of the video.
+### Requirement: Full-screen hero with a photo slideshow
+The hero SHALL fill the whole first screen on every device; the highlights strip starts below it. The hero SHALL show the 1 to 6 photos managed in the CMS one after another, in CMS order, changing every few seconds. On viewports narrower than 768 px the portrait phone photo SHALL replace the first one. When a hero video is set in the CMS, viewports 768 px and wider SHALL show the video, looping silently, instead of the photos; narrower viewports SHALL NOT download it. A button SHALL let the visitor pause and resume the movement. When the visitor prefers reduced motion, only the first photo SHALL be shown.
 
-#### Scenario: Desktop shows poster then video
-- **WHEN** the home page loads on a 1440 px wide viewport
-- **THEN** the poster image is shown immediately and the muted looping video replaces it once it can play
+#### Scenario: Photos change in order
+- **WHEN** three hero photos and no video are set in the CMS
+- **THEN** the hero shows them in CMS order and starts again after the last one
 
-#### Scenario: Phone does not load the video
-- **WHEN** the home page loads on a 390 px wide viewport
-- **THEN** the portrait photo is shown and no request is made for the hero video file
+#### Scenario: Video replaces the photos on desktop only
+- **WHEN** the owner adds a hero video
+- **THEN** a 1440 px wide viewport plays it and a 390 px wide viewport keeps the photos without requesting the video file
 
 #### Scenario: Reduced motion shows a still image
-- **WHEN** the visitor's system requests reduced motion on a desktop viewport
-- **THEN** the poster image is shown and the video does not play
+- **WHEN** the visitor's system requests reduced motion
+- **THEN** only the first photo is shown
+
+### Requirement: Animated scroll hint
+The bottom of the hero SHALL show an animated scroll hint with a translated label. Clicking it SHALL scroll to the highlights strip. It SHALL stand still when the visitor prefers reduced motion.
+
+#### Scenario: Clicking the hint
+- **WHEN** the visitor clicks the scroll hint
+- **THEN** the page scrolls so that the highlights strip sits right under the navigation
+
+### Requirement: Titles and body text use separate fonts
+Page and section titles SHALL use Cormorant Garamond. All other text SHALL use Lato. Home page section titles SHALL be followed by a gold underline.
+
+#### Scenario: Section typography
+- **WHEN** a home page section is shown
+- **THEN** its title is set in Cormorant Garamond and its subtitle and description in Lato
+
+### Requirement: Readable contrast
+Text on every page SHALL meet WCAG 2.2 AA contrast (4.5:1, or 3:1 for large text), and form field borders SHALL have at least 3:1 contrast.
+
+#### Scenario: Automated check
+- **WHEN** an axe-core WCAG 2.2 AA run is made on any page
+- **THEN** it reports no colour-contrast violations
 
 ### Requirement: Hero text and call to action
-The hero SHALL show, as text over the media: a title, a subtitle and a location line, followed by a single "Check availability" button and a rating line under it. On narrow viewports the title SHALL fit on one line, the location line SHALL break into two lines, and the button SHALL span the full content width at the bottom of the hero. The hero SHALL NOT show date fields or a centered logo. All texts SHALL be translated.
+The hero SHALL show, over the media and centered: a large villa logo as the page title, a location line naming the town, region and country, and a slogan, followed by a single "Check availability" button and a rating line under it. The logo SHALL have the text alternative "Villa Monte Calvia". On narrow viewports the button SHALL span the full content width at the bottom of the hero. The hero SHALL NOT show date fields. All texts SHALL be translated.
 
 #### Scenario: Hero copy in English
 - **WHEN** the home page is shown in English
-- **THEN** the hero reads "Quiet days, long evenings", "The whole villa, just for you", "IN ALGHERO · 5 MINUTES FROM THE TOWN CENTRE", a "Check availability" button and "★★★★★ 5.0 on Google & Airbnb"
+- **THEN** the hero shows the logo and reads "ALGHERO · SARDINIA, ITALY", "Quiet days, long evenings", a "Check availability" button and "★★★★★ 5.0 on Google & Airbnb"
 
 #### Scenario: Hero button opens the availability flow
 - **WHEN** the visitor clicks "Check availability" in the hero
 - **THEN** the availability and pricing modal opens
 
-### Requirement: Navigation logo is visible on every page
-The top navigation SHALL show the site logo on every page, including the home page. The navigation SHALL include a "Check availability" button that opens the availability and pricing modal.
+### Requirement: Readable text on undarkened photos
+The photos SHALL keep their own brightness: only the areas behind the text, the navigation and the scroll hint are shaded, never the whole photo. White text over the photos SHALL have a contrast of at least 4.5:1, and the large logo at least 3:1, against the shaded photo.
 
-#### Scenario: Logo on the home page
-- **WHEN** a visitor opens the home page
-- **THEN** the navigation logo is visible in the top-left position
+#### Scenario: Bright photo in the slideshow
+- **WHEN** a hero photo with a blue daytime sky is shown
+- **THEN** its edges keep the original brightness and the text over it meets the contrast limits
+
+### Requirement: Navigation adapts to the hero logo
+The top navigation SHALL be a single row on every page and SHALL show the site logo on the left with the menu on the right. At the top of the home page, where the hero already shows the large logo, the navigation logo SHALL be hidden and the menu SHALL sit on the left; the usual layout SHALL return once the navigation bar gets its background on scroll. The navigation SHALL offer the languages as a drop-down list to the left of the "Check availability" button and SHALL NOT contain social media links. The navigation SHALL include a "Check availability" button that opens the availability and pricing modal.
+
+#### Scenario: Top of the home page
+- **WHEN** a visitor opens the home page on a desktop
+- **THEN** the navigation shows the menu on the left, the language list and the button on the right, and no logo
+
+#### Scenario: Scrolled home page
+- **WHEN** the visitor scrolls down the home page
+- **THEN** the navigation shows the logo on the left and the menu on the right
+
+#### Scenario: Changing the language
+- **WHEN** the visitor opens the language list and picks "Polski"
+- **THEN** the same page opens in Polish
 
 ### Requirement: Highlights strip
 Directly under the hero, the home page SHALL show a strip of 6 highlights, each with an icon and a short label, on a cream background. The highlights are, in order: relaxation area, central air-conditioning, "6 bedrooms · 6 bathrooms", "Whole villa · 1 ha private grounds", gazebo with outdoor kitchen, and multi-sports court. On desktop they SHALL sit in one row. On narrow viewports they SHALL form a grid of 2 columns by 3 rows.
@@ -66,14 +102,14 @@ The home page SHALL show 4 photo tiles with captions: outdoor kitchen, multi-spo
 - **THEN** the villa page opens scrolled to the outdoor kitchen section
 
 ### Requirement: Image and text sections
-The verandas, villa, garden & evenings, beaches and location sections SHALL each show one photo next to a text block (eyebrow, title, body) on desktop, and the photo above the text on narrow viewports. The photo SHALL be on the left for verandas, garden and beaches, and on the right for villa and location. Villa and beaches SHALL use the cream background. The garden photo SHALL be cropped from the top.
+The verandas, villa, garden & evenings, beaches and location sections SHALL each show one photo next to a text block (title, subtitle, body) on desktop, and the photo above the text on narrow viewports. The photo SHALL be on the left for verandas, garden and beaches, and on the right for villa and location. Villa and beaches SHALL use the cream background. The garden photo SHALL be cropped from the top. On desktop the photo SHALL always be wider than the text: about 60% of the row, and about two thirds for verandas and garden.
 
 #### Scenario: Stacked on phone
 - **WHEN** the villa section is shown on a 390 px wide viewport
-- **THEN** the photo appears first, followed by the eyebrow, title, text and "Explore the villa" button
+- **THEN** the photo appears first, followed by the title, subtitle, text and "Explore the villa" link
 
 ### Requirement: Image and text section links
-Each image and text section SHALL link onward: verandas and villa to the villa page (villa as a button), beaches to the beaches section of the location page, and location to the location page.
+Each image and text section SHALL link onward: verandas and villa to the villa page, beaches to the beaches section of the location page, and location to the location page.
 
 #### Scenario: Beaches link
 - **WHEN** the visitor clicks "Explore the beaches"
@@ -87,7 +123,7 @@ The location section SHALL show a list of travel times: supermarket 2 min, town 
 - **THEN** each place and its time appear as a row of the list in the active locale
 
 ### Requirement: Gallery strip
-The home page SHALL show a gallery of 5 photos managed in the CMS, in the CMS order, with a "Gallery" eyebrow and a "See all photos" link to the gallery page. On desktop the photos SHALL form a single row 250 px high, where landscape photos take twice the width of portrait photos. On narrow viewports the photos SHALL form a horizontal strip that the visitor scrolls sideways.
+The home page SHALL show a gallery of 5 photos managed in the CMS, in the CMS order, with a "Gallery" title and a "See all photos" link to the gallery page. On desktop the photos SHALL form a single row 250 px high, where landscape photos take twice the width of portrait photos. On narrow viewports the photos SHALL form a horizontal strip that the visitor scrolls sideways. A photo SHALL enlarge within its frame when the pointer is over it.
 
 #### Scenario: Landscape photos are wider
 - **WHEN** the gallery contains 2 landscape and 3 portrait photos on a desktop viewport

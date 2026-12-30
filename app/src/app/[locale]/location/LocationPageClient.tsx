@@ -57,7 +57,7 @@ function CategorySection({
   return (
     <section id={id} className={SECTION_CLASS}>
       <Reveal anchorId={id}>
-        <h2 className="text-3xl font-semibold md:text-4xl">{title}</h2>
+        <h2 className="text-4xl md:text-5xl">{title}</h2>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--muted)]">
           {intro}
         </p>
@@ -74,7 +74,7 @@ function SubgroupHeading({
   return (
     <Reveal>
       <h3
-        className={`${first ? "mt-10" : "mt-12"} mb-5 text-lg font-medium tracking-wide text-[var(--foreground)]/60 uppercase`}
+        className={`${first ? "mt-10" : "mt-12"} mb-5 font-sans text-lg font-medium tracking-wide text-[var(--muted)] uppercase not-italic`}
       >
         {children}
       </h3>
@@ -304,9 +304,7 @@ export default function LocationPageClient({
             )}
 
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="text-xl font-semibold">
-                {t(`loc_${sheetItem.id}_name`)}
-              </h3>
+              <h3 className="text-2xl">{t(`loc_${sheetItem.id}_name`)}</h3>
               <span className="shrink-0 text-sm text-[var(--muted)]">
                 🚗 {t("driveTime", { minutes: sheetItem.driveMinutes })}
               </span>

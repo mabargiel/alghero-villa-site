@@ -25,7 +25,7 @@ export default function LocationHorizontalNav({
         <span key={item.id} className="inline-flex items-center gap-1">
           <button
             onClick={() => handleClick(item.id)}
-            className="text-sm font-medium text-[var(--foreground)]/70 transition-colors hover:text-[var(--accent-strong)] md:text-base"
+            className="text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--accent-strong)] md:text-base"
           >
             {item.label}
           </button>

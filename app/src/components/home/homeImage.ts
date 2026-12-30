@@ -7,6 +7,8 @@ export type ResolvedImage = {
   width: number;
   height: number;
   objectPosition: string;
+  /** Tiny blurred preview, shown until the photo has loaded. */
+  blur?: string;
 };
 
 /**
@@ -29,5 +31,15 @@ export function resolveImage(
     objectPosition: hotspot
       ? `${Math.round(hotspot.x * 100)}% ${Math.round(hotspot.y * 100)}%`
       : fallbackPosition,
+    blur: asset.metadata?.lqip,
   };
+}
+
+/** Resolves a Studio photo list, skipping entries without an uploaded file. */
+export function resolveImages(
+  images: HomeImage[] | null | undefined,
+): ResolvedImage[] {
+  return (images ?? [])
+    .map((image) => resolveImage(image))
+    .filter((image) => image !== null);
 }

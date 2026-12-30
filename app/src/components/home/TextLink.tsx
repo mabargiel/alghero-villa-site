@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 
-/** Brand-coloured "Read more →" style link used across the home page. */
+/** "Read more →" style link used across the home page. */
 export default function TextLink({
   href,
   children,
@@ -9,7 +9,7 @@ export default function TextLink({
   return (
     <Link
       href={href}
-      className="text-sm font-semibold text-[var(--brand)] hover:underline"
+      className="inline-flex items-center text-base font-medium text-[var(--accent-sky)] underline-offset-4 hover:underline"
     >
       {children} →
     </Link>

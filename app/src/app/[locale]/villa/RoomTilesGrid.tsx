@@ -155,7 +155,7 @@ export default function RoomTilesGrid({ rooms }: RoomTilesGridProps) {
 
             <p className="mb-3 text-center text-xs font-semibold tracking-[0.14em] text-[var(--muted)] uppercase">
               {lightboxRoom.title}
-              <span className="ml-2 font-normal tracking-normal normal-case opacity-60">
+              <span className="ml-2 font-normal tracking-normal normal-case">
                 {(activeIndex ?? 0) + 1} / {images.length}
               </span>
             </p>

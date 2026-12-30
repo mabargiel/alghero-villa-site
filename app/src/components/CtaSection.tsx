@@ -14,9 +14,7 @@ export default function CtaSection({
     <Reveal>
       <section id={id} className="mx-auto max-w-6xl px-6 pb-24">
         <div className="bg-surface-strong rounded-xl p-10 text-center shadow-[0_6px_16px_-10px_rgba(20,20,20,0.28),_0_22px_45px_-28px_rgba(20,20,20,0.4)]">
-          <h2 className="text-2xl font-semibold md:text-3xl">
-            {t("ctaTitle")}
-          </h2>
+          <h2 className="text-3xl md:text-4xl">{t("ctaTitle")}</h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-[var(--muted)]">
             {t("ctaDescription")}
           </p>

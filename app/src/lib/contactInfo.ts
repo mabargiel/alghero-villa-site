@@ -7,3 +7,16 @@ export const PHONES = [
   { display: "+39 320 717 1841", href: "tel:+393207171841" },
   { display: "+48 500 290 390", href: "tel:+48500290390" },
 ] as const;
+
+export const SOCIAL_LINKS = [
+  {
+    icon: "instagram",
+    label: "Instagram",
+    href: "https://www.instagram.com/villamontecalvia/",
+  },
+  {
+    icon: "googlemaps",
+    label: "Google",
+    href: "https://www.google.com/search?kgmid=/g/11yy4gd_gs&q=Villa+Monte+Calvia",
+  },
+] as const;

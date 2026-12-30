@@ -37,8 +37,8 @@ export default function CollapsedDateInput({
       onClick={onExpand}
       className={`group flex w-full items-center gap-3 rounded-xl border bg-white px-4 py-3 text-left transition focus:ring-2 focus:ring-[var(--brand)] focus:ring-offset-1 focus:outline-none ${
         invalid
-          ? "border-rose-300"
-          : "border-[var(--surface-strong)] hover:border-[var(--brand)]/40"
+          ? "border-rose-600"
+          : "border-[var(--field-border)] hover:border-[var(--brand)]/40"
       }`}
     >
       <Calendar

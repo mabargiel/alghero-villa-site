@@ -4,8 +4,8 @@ import { useState } from "react";
 
 function labelStyle(isActive: boolean, isHovered: boolean): string {
   if (isActive) return "font-semibold text-[var(--accent-strong)]";
-  if (isHovered) return "font-medium text-[var(--foreground)] opacity-70";
-  return "font-normal text-[var(--muted)] opacity-40";
+  if (isHovered) return "font-medium text-[var(--foreground)]";
+  return "font-normal text-[var(--muted)]";
 }
 
 type SectionNavButtonProps = Readonly<{

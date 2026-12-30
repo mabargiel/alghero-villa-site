@@ -5,9 +5,7 @@ export default function UnderConstructionPage() {
         <p className="text-sm font-semibold tracking-widest text-gray-500 uppercase">
           Villa Monte Calvia
         </p>
-        <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">
-          Under construction
-        </h1>
+        <h1 className="mt-4 text-3xl sm:text-4xl">Under construction</h1>
         <p className="mt-4 text-base text-gray-600">
           We are preparing the new site. Please check back soon.
         </p>

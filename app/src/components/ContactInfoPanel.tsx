@@ -3,13 +3,13 @@
 import { Phone, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import SocialIcon from "@/components/SocialIcon";
-import { CONTACT_EMAIL, PHONES } from "@/lib/contactInfo";
+import { CONTACT_EMAIL, PHONES, SOCIAL_LINKS } from "@/lib/contactInfo";
 
 const VILLA_COORDS = "40.58021945061172,8.3685655685544";
 const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${VILLA_COORDS}`;
 
 const contactLinkClass =
-  "inline-flex items-center gap-3 text-sm font-medium text-[var(--foreground)] transition hover:text-[var(--accent-warm)]";
+  "inline-flex items-center gap-3 text-sm font-medium text-[var(--foreground)] transition hover:text-[var(--brand)]";
 
 export default function ContactInfoPanel() {
   const t = useTranslations("contact");
@@ -45,53 +45,29 @@ export default function ContactInfoPanel() {
       <div className="flex flex-col gap-3">
         {PHONES.map((phone) => (
           <a key={phone.href} href={phone.href} className={contactLinkClass}>
-            <Phone
-              className="h-4 w-4 text-[var(--accent-warm)]"
-              strokeWidth={1.8}
-            />
+            <Phone className="h-4 w-4 text-[var(--brand)]" strokeWidth={1.8} />
             {phone.display}
           </a>
         ))}
         <a href={`mailto:${CONTACT_EMAIL}`} className={contactLinkClass}>
-          <Mail
-            className="h-4 w-4 text-[var(--accent-warm)]"
-            strokeWidth={1.8}
-          />
+          <Mail className="h-4 w-4 text-[var(--brand)]" strokeWidth={1.8} />
           {CONTACT_EMAIL}
         </a>
       </div>
 
       <div className="flex items-center gap-4 text-[var(--accent-sky)]">
-        <a
-          className="inline-flex items-center gap-2 text-sm font-semibold transition hover:text-[var(--accent-sky)]"
-          href="https://facebook.com"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Facebook"
-        >
-          <SocialIcon name="facebook" className="h-5 w-5" />
-          Facebook
-        </a>
-        <a
-          className="inline-flex items-center gap-2 text-sm font-semibold transition hover:text-[var(--accent-sky)]"
-          href="https://instagram.com"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Instagram"
-        >
-          <SocialIcon name="instagram" className="h-5 w-5" />
-          Instagram
-        </a>
-        <a
-          className="inline-flex items-center gap-2 text-sm font-semibold transition hover:text-[var(--accent-sky)]"
-          href="https://www.google.com/search?sca_esv=01e84e26bfa42c3c&hl=pl&authuser=0&sxsrf=ANbL-n6NmWfmS8WlWdzEkLpDLwXNZkgpwA:1770480521981&kgmid=/g/11yy4gd_gs&q=Villa+Monte+Calvia&shndl=30&source=sh/x/loc/uni/m1/1&kgs=16a3d798bec3e108&shem=shrtsdl&utm_source=shrtsdl,sh/x/loc/uni/m1/1"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Google"
-        >
-          <SocialIcon name="googlemaps" className="h-5 w-5" />
-          Google
-        </a>
+        {SOCIAL_LINKS.map((social) => (
+          <a
+            key={social.icon}
+            className="inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 transition hover:underline"
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <SocialIcon name={social.icon} className="h-5 w-5" />
+            {social.label}
+          </a>
+        ))}
       </div>
     </div>
   );

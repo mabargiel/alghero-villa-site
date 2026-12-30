@@ -12,16 +12,16 @@
     "contact": "Contact",
     "menu": "Menu",
     "logoAria": "Villa Monte Calvia — Page d'accueil",
-    "facebookAria": "Facebook",
-    "instagramAria": "Instagram",
-    "googleAria": "Google"
+    "language": "Langue"
   },
   "home": {
     "heroTitle": "Journées calmes, longues soirées",
-    "heroSubtitle": "Toute la villa, rien que pour vous",
-    "heroLocationPlace": "À Alghero",
-    "heroLocationDistance": "À 5 minutes du centre-ville",
+    "heroLocation": "Alghero · Sardaigne, Italie",
     "heroRating": "★★★★★ 5.0 sur Google et Airbnb",
+    "heroPause": "Mettre le diaporama en pause",
+    "heroPlay": "Relancer le diaporama",
+    "scrollLabel": "Défiler",
+    "scrollAria": "Défiler vers le bas",
     "newBadge": "Nouveau 2027",
     "highlights": {
       "label": "Points forts",
@@ -33,7 +33,6 @@
       "sportsCourt": "Terrain multisport"
     },
     "spacesEyebrow": "Les espaces",
-    "verandasEyebrow": "Vérandas et vues",
     "verandasTitle": "Petit-déjeuner avec vue",
     "verandasBody": "Des vérandas ombragées entourent la maison et donnent sur la vallée et les collines. Petit-déjeuner dehors, café l'après-midi, un livre à l'ombre.",
     "verandasLink": "Vérandas et vues",

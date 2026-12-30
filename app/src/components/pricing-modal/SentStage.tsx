@@ -14,7 +14,7 @@ export default function SentStage({
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
         <Check className="h-8 w-8 text-emerald-600" aria-hidden="true" />
       </div>
-      <h3 className="text-xl font-bold text-[var(--foreground)]">
+      <h3 className="text-2xl text-[var(--foreground)]">
         {t("thankYouTitle")}
       </h3>
       <p className="text-sm text-[var(--muted)]">{t("thankYouBody")}</p>

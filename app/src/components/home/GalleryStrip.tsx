@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import Eyebrow from "./Eyebrow";
+import SectionHeading from "./SectionHeading";
 import TextLink from "./TextLink";
 import type { ResolvedImage } from "./homeImage";
 
@@ -15,8 +15,8 @@ export default async function GalleryStrip({
   return (
     <section className="bg-white">
       <div className="mx-auto max-w-6xl px-4 pb-12 md:px-6 md:pb-14">
-        <div className="mb-4 flex items-baseline justify-between gap-4">
-          <Eyebrow>{t("galleryEyebrow")}</Eyebrow>
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <SectionHeading title={t("galleryEyebrow")} />
           <TextLink href="/gallery">{t("galleryLink")}</TextLink>
         </div>
         {/* Phone: one swipeable row. Desktop: 7-column grid, landscape photos span 2. */}
@@ -26,7 +26,7 @@ export default async function GalleryStrip({
             return (
               <li
                 key={image.url}
-                className={`relative h-[250px] shrink-0 snap-start overflow-hidden rounded-xl bg-[var(--surface)] ${
+                className={`group relative h-[250px] shrink-0 snap-start overflow-hidden rounded-lg bg-[var(--surface)] ${
                   wide ? "w-[350px] md:col-span-2" : "w-[200px] md:col-span-1"
                 } md:w-auto`}
               >
@@ -39,7 +39,7 @@ export default async function GalleryStrip({
                       ? "(min-width: 768px) 30vw, 350px"
                       : "(min-width: 768px) 15vw, 200px"
                   }
-                  className="object-cover"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
                   style={{ objectPosition: image.objectPosition }}
                 />
               </li>

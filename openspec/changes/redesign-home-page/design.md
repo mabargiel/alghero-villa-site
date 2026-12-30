@@ -50,18 +50,22 @@ Verandas, Villa, Garden, Beaches and Location share one layout: an image and a t
 
 The video element is created client-side, after the media query check. `display:none` would still download the file.
 
-The existing `videoLight` switch for slow connections stays. The photo rotation fallback (`images[]`) is dropped from the hero: the PRD has one poster, and the rotation's only users were desktop visitors without video.
+The existing `videoLight` switch for slow connections stays.
 
-Text overlays use a top and bottom gradient (`from-black/45 … to-black/45`) rather than today's 40–80 % flat black, as the preview shows a much lighter treatment.
+**Update after the first design review:** until a better film exists, the hero shows a slideshow of `heroImages`. The video field stays optional and, when filled, takes over on desktop. Only the first photo loads with the page; the others are requested two seconds later and shown only once loaded, so the first photo stays the LCP candidate. A pause button covers WCAG 2.2.2.
+
+Contrast comes from photo choice and local shading. The owner rejected darkened photos, so there is no overlay over the whole image: `.hero-text-scrim` shades only the text block, the navigation and the scroll hint and fades out around them, and the text has a soft shadow. Photos with deep blue, green or dusk tones work best; very bright photos (white walls, pale sky behind the text) should not be used in the hero.
 
 *Alternative:* `<source media>` inside `<video>`. Rejected, because Safari ignores `media` on `<source>`.
+
+**Call-to-action colour:** over the hero and in the navigation the "Check availability" button is gold (`--accent-warm` with `--deep-olive` text, 7.9:1), because a cream button blends with the white logo and text. On light backgrounds the button stays green.
 
 ### D3. Sanity: one `homePage` singleton replaces `homeSection`, `areaHighlight` and the hero image list
 Images are grouped per section in a single document, so the owner sees the page top to bottom in one form:
 
 ```
 homePage {
-  heroDesktopPoster: mediaImage
+  heroImages: mediaImage[1..6]      // slideshow, in order
   heroMobile: mediaImage            // 786×1320 portrait
   heroVideo: file (mp4), heroVideoLight: file (mp4)
   verandas, villa, garden, beaches, location: mediaImage
@@ -109,6 +113,9 @@ The user decided Sanity holds only images and pricing, so turning it off is a on
 - Superhost wording: "Airbnb Superhost since 2020". The host account has held the status since 2020, so this stays true without yearly edits.
 - No internal tooling or process details appear in guest-facing copy.
 
+### D9. Colours fixed at the token level
+`--muted` and `--accent-sky` were darkened so they reach 4.5:1 on every light surface, instead of patching single components. `--star` (review stars) and `--field-border` (form controls) reach 3:1 on white. Text is no longer dimmed with opacity.
+
 ## Risks / Trade-offs
 
 - [The hero video is large] → `preload="metadata"`, the poster renders first, and `videoLight` serves slow connections. The final video is swapped in Studio without a deploy.
@@ -118,7 +125,7 @@ The user decided Sanity holds only images and pricing, so turning it off is a on
 
 ## Migration Plan
 
-1. CMS: add `homePage` and the hero poster fields, then deploy the Studio.
+1. CMS: add `homePage`, then deploy the Studio.
 2. Run the copy script on the `production` dataset (Sanity datasets are already split into dev and production).
 3. App: ship the new home page behind a preview deploy and check it at 390, 768, 1366 and 1920 px.
 4. Merge. Agata uploads the PRD photos into the new slots.

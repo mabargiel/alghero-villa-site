@@ -34,7 +34,7 @@ export default function LegalPageLayout({
               id={section.id}
               className={section.id ? "scroll-mt-28" : undefined}
             >
-              <h2 className="mb-2 text-lg font-semibold text-[var(--foreground)]">
+              <h2 className="mb-2 text-2xl text-[var(--foreground)]">
                 {section.title}
               </h2>
               <p className="text-sm leading-relaxed whitespace-pre-line text-[var(--muted)]">

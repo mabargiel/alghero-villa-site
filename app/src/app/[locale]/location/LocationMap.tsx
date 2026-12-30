@@ -164,7 +164,7 @@ export default function LocationMap() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="text-3xl font-semibold md:text-4xl">{t("mapTitle")}</h2>
+      <h2 className="text-4xl md:text-5xl">{t("mapTitle")}</h2>
 
       <div className="relative w-full overflow-hidden rounded-2xl shadow-md">
         {!AZURE_KEY && (

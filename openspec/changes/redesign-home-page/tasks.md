@@ -26,6 +26,9 @@
 - [x] 4.3 Replace the footer in `src/app/[locale]/layout.tsx` with the 3-column footer from the `site-footer` spec. The year comes from `new Date().getFullYear()`. Verify: every link in the spec scenario works on the preview deploy, and "Cookie preferences" reopens the consent dialog.
 - [ ] 4.4 Upload the volleyball court photo (B1) to the `/villa` sports-court slot. Verify: `/villa#ext-sports-court` shows it.
 
+- [x] 4.5 Design review changes: title font, earlier card style, wider photos, hero slideshow at full screen with the scroll hint, one-row navigation with a language list, social links in the footer, contrast tokens. Verify: axe-core reports no contrast violations on any page, and the navigation stays on one row in all 6 locales at 320–1366 px.
+- [x] 4.6 Second design review: large hero logo with the location line, menu on the left at the top of the home page, titles in Cormorant Garamond 500 italic, hero photos without a full overlay. Verify: measured contrast of white text on every hero photo is at least 4.5:1 (logo 3:1) at 375 and 1440 px.
+
 ## 5. Release
 
 - [ ] 5.1 Run the migration script on `production`, deploy the Studio, and open a preview deploy of the app. Check all 6 locales at 390, 768, 1366 and 1920 px for overflow, wrong crops and untranslated strings. Verify: checklist signed off in the PR description.

@@ -24,8 +24,12 @@ export default async function HighlightsStrip() {
   const t = await getTranslations("home.highlights");
 
   return (
-    <section aria-label={t("label")} className="bg-[var(--background)]">
-      <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 md:grid-cols-6 md:gap-6 md:px-6 md:py-7">
+    <section
+      id="highlights"
+      aria-label={t("label")}
+      className="scroll-mt-[-144px] bg-[var(--background)]"
+    >
+      <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 md:grid-cols-3 md:gap-6 md:px-6 md:py-7 lg:grid-cols-6">
         {HIGHLIGHTS.map(({ key, icon: Icon, isNew }) => (
           <li
             key={key}

@@ -116,7 +116,7 @@ export default function InquiryForm({
           disabled={disabled}
           value={values.purpose}
           onChange={set("purpose")}
-          className={`${inputClass} border-[var(--surface-strong)]`}
+          className={`${inputClass} border-[var(--field-border)]`}
         />
       </label>
 
@@ -128,7 +128,7 @@ export default function InquiryForm({
           disabled={disabled}
           value={values.message}
           onChange={set("message")}
-          className={`${inputClass} min-h-[88px] resize-y border-[var(--surface-strong)]`}
+          className={`${inputClass} min-h-[88px] resize-y border-[var(--field-border)]`}
         />
       </label>
 

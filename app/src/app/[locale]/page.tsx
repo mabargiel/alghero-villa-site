@@ -9,8 +9,7 @@ import ReviewsCarousel, {
 } from "@/components/home/ReviewsCarousel";
 import SplitSection from "@/components/home/SplitSection";
 import TextLink from "@/components/home/TextLink";
-import { Link } from "@/i18n/navigation";
-import { resolveImage, type ResolvedImage } from "@/components/home/homeImage";
+import { resolveImage, resolveImages } from "@/components/home/homeImage";
 import { getHomePage } from "@/lib/sanity/queries";
 
 const DISTANCES = [
@@ -28,33 +27,26 @@ export default async function HomePage() {
     getTranslations("reviews"),
   ]);
 
-  const gallery = (home?.gallery ?? [])
-    .map((image) => resolveImage(image))
-    .filter((image): image is ResolvedImage => image !== null)
-    .slice(0, 5);
+  const gallery = resolveImages(home?.gallery).slice(0, 5);
   const reviews = tReviews.raw("items") as Review[];
 
   return (
     <main className="bg-white text-[var(--foreground)]">
-      {/* Hero and highlights fill the first screen together. */}
-      <div className="flex h-[100svh] min-h-[640px] flex-col">
-        <HeroSection
-          poster={resolveImage(home?.heroDesktopPoster)}
-          mobile={resolveImage(home?.heroMobile, "50% 0%")}
-          videoUrl={home?.heroVideoUrl}
-          videoUrlLight={home?.heroVideoLightUrl}
-        />
-        <HighlightsStrip />
-      </div>
+      <HeroSection
+        photos={resolveImages(home?.heroImages)}
+        mobile={resolveImage(home?.heroMobile, "50% 0%")}
+        videoUrl={home?.heroVideoUrl}
+        videoUrlLight={home?.heroVideoLightUrl}
+      />
+      <HighlightsStrip />
 
       <SplitSection
-        sectionEyebrow={t("spacesEyebrow")}
-        eyebrow={t("verandasEyebrow")}
         title={t("verandasTitle")}
+        subtitle={t("spacesEyebrow")}
         body={t("verandasBody")}
         image={resolveImage(home?.verandas)}
         imageSide="left"
-        imageAspect="square"
+        photoSize="wide"
         action={
           <TextLink href="/villa#ext-veranda">{t("verandasLink")}</TextLink>
         }
@@ -87,36 +79,29 @@ export default async function HomePage() {
       />
 
       <SplitSection
-        eyebrow={t("villaEyebrow")}
         title={t("villaTitle")}
+        subtitle={t("villaEyebrow")}
         body={t("villaBody")}
         image={resolveImage(home?.villa)}
         imageSide="right"
         tone="cream"
-        action={
-          <Link
-            href="/villa"
-            className="inline-flex rounded-xl bg-[var(--brand)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--brand-hover)]"
-          >
-            {t("villaLink")} →
-          </Link>
-        }
+        action={<TextLink href="/villa">{t("villaLink")}</TextLink>}
       />
 
       <SplitSection
-        eyebrow={t("gardenEyebrow")}
         title={t("gardenTitle")}
+        subtitle={t("gardenEyebrow")}
         body={t("gardenBody")}
         image={resolveImage(home?.garden, "50% 10%")}
         imageSide="left"
-        imageAspect="square"
+        photoSize="wide"
       />
 
       <GalleryStrip images={gallery} />
 
       <SplitSection
-        eyebrow={t("beachesEyebrow")}
         title={t("beachesTitle")}
+        subtitle={t("beachesEyebrow")}
         body={t("beachesBody")}
         image={resolveImage(home?.beaches)}
         imageSide="left"
@@ -129,18 +114,18 @@ export default async function HomePage() {
       />
 
       <SplitSection
-        eyebrow={t("locationEyebrow")}
         title={t("locationTitle")}
+        subtitle={t("locationEyebrow")}
         body={t("locationBody")}
         image={resolveImage(home?.location)}
         imageSide="right"
         action={<TextLink href="/location">{t("locationLink")}</TextLink>}
       >
-        <dl className="mt-6 divide-y divide-[var(--surface)] border-y border-[var(--surface)] text-sm">
+        <dl className="mt-6 divide-y divide-[var(--surface-strong)] border-y border-[var(--surface-strong)] text-base text-[var(--muted)]">
           {DISTANCES.map((key) => (
             <div key={key} className="flex justify-between gap-4 py-2.5">
               <dt>{t(`distances.${key}`)}</dt>
-              <dd className="font-semibold whitespace-nowrap">
+              <dd className="font-semibold whitespace-nowrap text-[var(--foreground)]">
                 {t(`distances.${key}Time`)}
               </dd>
             </div>

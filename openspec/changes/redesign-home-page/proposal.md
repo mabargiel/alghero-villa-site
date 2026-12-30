@@ -7,8 +7,8 @@ The owner's PRD ("Strona główna montecalvia.com – wdrożenie dla Mateusza", 
 ## What Changes
 
 - **Home page rebuilt into 11 sections plus the footer**, in this order: hero, highlights strip, verandas, feature tiles, villa, garden & evenings, gallery strip, beaches, location, guest reviews, booking strip. The preview mock-up is the layout reference for desktop and phone.
-- **Hero**: a full-width 800 px video with a poster on desktop and a portrait photo on phone. The text is HTML over the media (title, subtitle, location line), with one "Check availability" button and a "★★★★★ 5.0 on Google & Airbnb" line under it.
-- **BREAKING (UX)**: the hero booking bar (check-in / check-out / Book) and the centered hero logo are removed. The nav logo is now also shown on the home page.
+- **Hero**: full screen, with a slideshow of CMS photos (a video can replace it on desktop later) and an animated scroll hint. A large centered villa logo is the title, with "Alghero · Sardinia, Italy" and the slogan under it, one "Check availability" button and a "★★★★★ 5.0 on Google & Airbnb" line under it.
+- **BREAKING (UX)**: the hero booking bar (check-in / check-out / Book) is removed. At the top of the home page the menu sits on the left without the nav logo; after scrolling the logo and the right-hand menu return.
 - **Highlights strip**: 6 items with icons. The "Relaxation area" item carries a "New 2027" badge.
 - **Feature tiles**: 4 photo tiles linking to `/villa` anchors. The relaxation-area tile carries the "New 2027" badge, with one line about it under the tiles.
 - **Gallery strip**: 5 photos in one row on desktop (landscape photos span 2 columns) and a swipeable strip on phone, with a "See all photos" link.
@@ -32,7 +32,7 @@ The owner's PRD ("Strona główna montecalvia.com – wdrożenie dla Mateusza", 
 
 ### Modified Capabilities
 - `hero-booking-bar`: removed. The hero has a single "Check availability" button instead.
-- `hero-logo`: the centered hero logo and the hidden nav logo on home are removed.
+- `hero-logo`: replaced by the hero and navigation requirements in `home-page-layout`.
 - `area-highlights-cards`: removed, replaced by the feature tiles in `home-page-layout`.
 - `contact-calendar-modal`: the shared date range is written by the availability modal instead of the removed hero booking bar.
 
@@ -41,13 +41,13 @@ The owner's PRD ("Strona główna montecalvia.com – wdrożenie dla Mateusza", 
 **Code (`app/`)**:
 - `src/app/[locale]/page.tsx` is rewritten.
 - New section components: hero, highlights strip, split image/text section, feature tiles, gallery strip, reviews carousel, booking strip.
-- `HeroMedia.tsx` gains a video poster and per-breakpoint media.
+- `HeroMedia.tsx` gains a photo slideshow, an optional desktop video and per-breakpoint media.
 - `BookingBar.tsx`, `AreaHighlights.tsx` and `CtaSection` usage on home are deleted or unused.
 - The footer in `src/app/[locale]/layout.tsx` and `TopNav.tsx` (logo on home) change.
 
 **CMS (`alghero-villa-cms`)**:
 - Home image slots for verandas, villa, garden, beaches and location, plus 4 tiles, a 5-photo gallery and the host photo.
-- A desktop poster field on `hero`.
+- A hero photo list (`heroImages`) on `homePage`.
 - `miniGallery` stays at 5 images. Wide photos are detected from the image aspect ratio, so no flag is needed.
 
 **Translations**: new `home.*`, `reviews.*` and `footer.*` keys in all 6 locale files. Obsolete amenity and CTA keys are removed.

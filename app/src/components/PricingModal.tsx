@@ -131,7 +131,7 @@ export default function PricingModal({
                   <ArrowLeft className="h-5 w-5" />
                 </button>
               )}
-              <h2 className="text-base font-semibold text-[var(--foreground)]">
+              <h2 className="font-sans text-base font-semibold text-[var(--foreground)] not-italic">
                 {t(STAGE_TITLE_KEY[stage])}
               </h2>
             </div>

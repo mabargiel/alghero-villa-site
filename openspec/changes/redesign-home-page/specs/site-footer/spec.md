@@ -5,8 +5,8 @@ Every page SHALL end with a footer of three columns on desktop and one column on
 
 #### Scenario: Column content
 - **WHEN** the footer is rendered
-- **THEN** the villa column shows "Villa Monte Calvia", "SS127bis 76, 07041 Alghero (SS), Sardinia, Italy" and "CIN: IT090003C2000T8152"
-- **AND** the contact column shows "+39 320 717 1841", "+48 500 290 390", WhatsApp, "contact@montecalvia.com", "Instagram @villamontecalvia", "Contact form" and "Find us on the map"
+- **THEN** the villa column shows "Villa Monte Calvia", "SS127bis 76, 07041 Alghero (SS), Sardinia, Italy" and "CIN: IT090003C2000T8152", with Instagram and Google icon links under it
+- **AND** the contact column shows "+39 320 717 1841", "+48 500 290 390", WhatsApp, "contact@montecalvia.com", "Contact form" and "Find us on the map"
 - **AND** the information column shows "House Rules", "Privacy Policy", "Cookie Policy" and "Cookie preferences"
 
 #### Scenario: Contact links work

@@ -48,7 +48,7 @@ export default function LocationCard({
       </div>
 
       <div className="flex flex-col gap-1.5 p-3">
-        <h3 className="text-sm leading-tight font-semibold">
+        <h3 className="font-sans text-sm leading-tight font-semibold not-italic">
           {t(`loc_${item.id}_name`)}
         </h3>
         <span className="text-xs text-[var(--muted)]">

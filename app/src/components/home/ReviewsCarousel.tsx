@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import Eyebrow from "./Eyebrow";
+import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+import SectionHeading from "./SectionHeading";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 export type Review = { quote: string; author: string; source: string };
+
+const STARS = [1, 2, 3, 4, 5];
 
 export default function ReviewsCarousel({
   reviews,
@@ -53,9 +55,9 @@ export default function ReviewsCarousel({
   return (
     <section className="bg-[var(--background)]">
       <div className="mx-auto max-w-6xl py-12 md:py-14">
-        <div className="flex flex-col gap-2 px-4 md:flex-row md:items-baseline md:justify-between md:px-6">
-          <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <p className="text-sm font-semibold text-[var(--foreground)]">
+        <div className="flex flex-col gap-2 px-4 md:flex-row md:items-end md:justify-between md:px-6">
+          <SectionHeading title={t("eyebrow")} />
+          <p className="text-base font-semibold text-[var(--foreground)]">
             {t("rating")}
           </p>
         </div>
@@ -63,35 +65,40 @@ export default function ReviewsCarousel({
         <section aria-label={t("regionLabel")}>
           <ul
             ref={trackRef}
-            className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 [scrollbar-width:none] md:px-6"
+            className="mt-5 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto scroll-smooth px-4 pb-8 [scrollbar-width:none] md:scroll-px-6 md:px-6"
           >
             {reviews.map((review, index) => (
               <li
                 key={review.author}
                 data-index={index}
-                className="flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-xl border border-[var(--surface)] bg-white p-6 md:w-[calc((100%-2rem)/2.5)]"
+                className="flex w-[85%] shrink-0 snap-start flex-col justify-between rounded-xl border border-[var(--surface-strong)] bg-white p-6 shadow-[0_18px_40px_-32px_rgba(20,20,20,0.5)] md:w-[calc((100%-2rem)/2.5)]"
               >
                 <div>
-                  <p
-                    className="text-sm tracking-[0.2em] text-[var(--accent-warm)]"
+                  <div
+                    className="flex gap-1 text-[var(--star)]"
                     aria-hidden="true"
                   >
-                    ★★★★★
-                  </p>
-                  <blockquote className="mt-3 font-serif text-lg leading-relaxed text-[var(--foreground)] italic">
+                    {STARS.map((star) => (
+                      <Star key={star} className="h-6 w-6 fill-current" />
+                    ))}
+                  </div>
+                  <blockquote className="mt-4 text-lg leading-relaxed text-[var(--foreground)]">
                     “{review.quote}”
                   </blockquote>
                 </div>
-                <p className="mt-6 text-xs text-[var(--muted)]">
-                  {review.author} · {review.source}
+                <p className="mt-6 text-base text-[var(--muted)]">
+                  <span className="font-semibold text-[var(--foreground)]">
+                    {review.author}
+                  </span>{" "}
+                  · {review.source}
                 </p>
               </li>
             ))}
           </ul>
         </section>
 
-        <div className="mt-4 flex items-center justify-center gap-2 px-4 md:justify-end md:px-6">
-          <div className="flex gap-2 md:hidden">
+        <div className="flex items-center justify-center gap-2 px-4 md:justify-end md:px-6">
+          <div className="flex gap-3.5 md:hidden">
             {reviews.map((review, index) => (
               <button
                 key={review.author}
@@ -102,7 +109,7 @@ export default function ReviewsCarousel({
                 className={`h-2.5 w-2.5 rounded-full transition ${
                   active === index
                     ? "bg-[var(--brand)]"
-                    : "bg-[var(--surface-strong)]"
+                    : "border border-[var(--muted)] bg-white"
                 }`}
               />
             ))}
@@ -112,7 +119,7 @@ export default function ReviewsCarousel({
               type="button"
               onClick={() => scrollByCard(-1)}
               aria-label={t("previous")}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--surface-strong)] bg-white text-[var(--foreground)] transition hover:border-[var(--brand)]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--muted)] bg-white text-[var(--foreground)] transition hover:border-[var(--brand)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -120,7 +127,7 @@ export default function ReviewsCarousel({
               type="button"
               onClick={() => scrollByCard(1)}
               aria-label={t("next")}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--surface-strong)] bg-white text-[var(--foreground)] transition hover:border-[var(--brand)]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--muted)] bg-white text-[var(--foreground)] transition hover:border-[var(--brand)]"
             >
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
